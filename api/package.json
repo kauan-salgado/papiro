@@ -1,6 +1,6 @@
 {
   "name": "papiro-api",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "API do Papiro - gerenciador de edital verticalizado e metricas de estudo",
   "type": "module",
