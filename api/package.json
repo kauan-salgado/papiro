@@ -15,7 +15,8 @@
     "seed": "tsx prisma/seed.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "importar:mentor": "tsx scripts/importar-mentor.ts"
   },
   "engines": {
     "node": ">=22"

@@ -1,0 +1,235 @@
+/* --------------------------------------------------------------------------
+   Linha do tempo das provas. Um trilho a esquerda, um marco por prova; a cor
+   do marco e do prazo e semantica (vencido, urgente), nunca decorativa.
+   -------------------------------------------------------------------------- */
+
+.linha-do-tempo {
+  position: relative;
+  display: grid;
+  gap: var(--space-lg);
+  margin: 0;
+  padding: 0 0 0 var(--space-md);
+  list-style: none;
+}
+
+.linha-do-tempo::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.5rem 0;
+  inset-inline-start: 0.3rem;
+  inline-size: 1px;
+  background-color: var(--color-rule);
+}
+
+.prova {
+  position: relative;
+}
+
+/* O marco: um losango, como carimbo de protocolo. */
+.prova::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0.45rem;
+  inset-inline-start: calc(-1 * var(--space-md) + 0.05rem);
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  background-color: var(--color-paper);
+  border: 2px solid var(--color-ink-soft);
+  transform: rotate(45deg);
+}
+
+.prova[data-marco='urgente']::before { border-color: var(--color-attention); background-color: var(--color-attention); }
+.prova[data-marco='vencido']::before { border-color: var(--color-negative); background-color: var(--color-negative); }
+.prova[data-marco='encerrada']::before { border-color: var(--color-rule); }
+
+.prova__corpo {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.prova__banca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.prova__status {
+  color: var(--color-ink-soft);
+}
+
+.prova__nome {
+  font-size: var(--text-title);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.prova__quando {
+  margin: var(--space-2xs) 0 0;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+.prova__sem-prazos,
+.prova__observacoes {
+  margin: 0;
+  font-size: var(--text-small);
+  font-style: italic;
+  color: var(--color-ink-soft);
+}
+
+/* Desistencia fica no historico, mas sai da frente: tinta fraca (ainda AA),
+   sem acento, borda tracejada. */
+.prova[data-status='desistiu'] .prova__nome,
+.prova[data-status='desistiu'] .prova__banca {
+  color: var(--color-ink-faint);
+}
+
+.prova[data-status='desistiu'] .prova__nome {
+  font-size: var(--text-lead);
+}
+
+.prova[data-status='desistiu'] .prazo {
+  background-color: transparent;
+  border-style: dashed;
+}
+
+/* ---------------------------------------------------------------- prazos -- */
+
+.prazos {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prazo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-sm);
+  min-block-size: 3rem;
+  padding: var(--space-2xs) var(--space-sm);
+  background-color: var(--color-paper-raised);
+  border: 1px solid var(--color-rule);
+  border-inline-start: 3px solid var(--color-rule);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--duration-fast) var(--ease-out-expo);
+}
+
+.prazo[data-urgencia='urgente'] { border-inline-start-color: var(--color-attention); }
+.prazo[data-urgencia='vencido'] {
+  border-color: color-mix(in oklab, var(--color-negative) 45%, var(--color-rule));
+  border-inline-start-color: var(--color-negative);
+  background-color: color-mix(in oklab, var(--color-negative) 6%, var(--color-paper-raised));
+}
+.prazo[data-urgencia='feito'] { background-color: transparent; border-inline-start-color: var(--color-positive); }
+
+.prazo__caixa {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  margin: 0;
+  background-color: var(--color-paper-raised);
+  border: 2px solid var(--color-ink-faint);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) var(--ease-out-expo),
+    background-color var(--duration-fast) var(--ease-out-expo);
+}
+
+.prazo__caixa::after {
+  content: '';
+  inline-size: 0.35rem;
+  block-size: 0.7rem;
+  margin-block-start: -0.15rem;
+  border: solid var(--color-accent-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.prazo__caixa:checked {
+  background-color: var(--color-positive);
+  border-color: var(--color-positive);
+}
+
+.prazo__caixa:checked::after {
+  transform: rotate(45deg) scale(1);
+}
+
+.prazo__caixa:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.prazo__caixa:disabled {
+  cursor: default;
+}
+
+.prazo__rotulo {
+  display: grid;
+  min-inline-size: 0;
+  padding-block: var(--space-2xs);
+  cursor: pointer;
+}
+
+.prazo__tipo {
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.prazo[data-urgencia='feito'] .prazo__tipo {
+  color: var(--color-ink-soft);
+}
+
+.prazo__descricao {
+  font-size: var(--text-caption);
+  color: var(--color-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.prazo__quando {
+  display: grid;
+  justify-items: end;
+  margin: 0;
+  text-align: end;
+}
+
+.prazo__data {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.prazo__situacao {
+  font-size: var(--text-caption);
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+}
+
+.prazo[data-urgencia='urgente'] .prazo__situacao { color: var(--color-attention); font-weight: 600; }
+.prazo[data-urgencia='vencido'] .prazo__situacao { color: var(--color-negative); font-weight: 600; }
+.prazo[data-urgencia='feito'] .prazo__situacao { color: var(--color-positive); }
+
+@media (min-width: 48rem) {
+  .linha-do-tempo {
+    padding-inline-start: var(--space-lg);
+  }
+
+  .prova::before {
+    inset-inline-start: calc(-1 * var(--space-lg) + 0.05rem);
+  }
+
+  .prazos {
+    max-inline-size: 46rem;
+  }
+}

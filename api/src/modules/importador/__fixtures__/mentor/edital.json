@@ -1,0 +1,9 @@
+{
+  "edital": "Concurso Ficticio - Cargo Exemplo (Edital 9/2099, Banca Inventada)",
+  "atualizado": "2099-01-01",
+  "itens": [
+    { "id": "1.1", "disciplina": "Materia Alfa", "titulo": "Assunto alfa um", "semana_original": 1, "status": "visto" },
+    { "id": "1.2", "disciplina": "Materia Alfa", "titulo": "Assunto alfa dois", "semana_original": 1, "status": "a_confirmar" },
+    { "id": "2.1", "disciplina": "Materia Beta", "titulo": "Assunto beta um", "semana_original": 2, "status": "visto" }
+  ]
+}

@@ -18,6 +18,13 @@ const MENSAGENS_POR_CONSTRAINT: Readonly<Record<string, string>> = {
     'Sessao do tipo "Questoes" exige acertadas, erradas e brancas; os demais tipos nao aceitam esses campos.',
   chk_tempo_minutos_positivo: 'O tempo de estudo precisa ser maior que zero.',
   chk_questoes_nao_negativas: 'Os contadores de questoes nao podem ser negativos.',
+  chk_acerto_fragil_confianca: 'acerto_fragil exige confianca "duvida" ou "chute".',
+  chk_erro_codigo_formato: 'Codigo de erro no formato E0001.',
+  chk_revisao_resultado_e_data: 'Revisao feita precisa de resultado e data; pendente, de nenhum dos dois.',
+  chk_lote_total_positivo: 'O total do lote precisa ser maior que zero.',
+  chk_lote_acertos_no_intervalo: 'Acertos do lote precisam ficar entre zero e o total.',
+  chk_bloco_meta_positiva: 'A meta do bloco precisa ser maior que zero.',
+  chk_volta_conclusao_apos_inicio: 'A volta nao pode ser concluida antes de comecar.',
 };
 
 type CausaDriver = {

@@ -7,5 +7,5 @@
     "noEmit": true,
     "rootDir": "."
   },
-  "include": ["prisma/**/*.ts", "prisma.config.ts", "src/**/*.ts"]
+  "include": ["prisma/**/*.ts", "scripts/**/*.ts", "prisma.config.ts", "src/**/*.ts"]
 }

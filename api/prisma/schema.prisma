@@ -41,8 +41,14 @@ model Usuario {
   avatarUrl String?  @map("avatar_url")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  concursos    Concurso[]
-  sessoesAuth  SessaoAuth[]
+  concursos   Concurso[]
+  sessoesAuth SessaoAuth[]
+  tokensApi   TokenApi[]
+  cicloVoltas CicloVolta[]
+  erros       Erro[]
+  lotes       LoteQuestoes[]
+  provas      Prova[]
+  planoCards  PlanoCard[]
 
   @@map("usuarios")
 }
@@ -101,9 +107,12 @@ model Disciplina {
   /// Peso da disciplina na prova. Decimal, nao float: peso e nota, nao medida fisica.
   peso    Decimal? @default(1) @db.Decimal(4, 2)
 
-  cargo   Cargo          @relation(fields: [cargoId], references: [id], onDelete: Cascade)
+  cargo   Cargo                  @relation(fields: [cargoId], references: [id], onDelete: Cascade)
   topicos Topico[]
   sessoes SessaoEstudo[]
+  blocos  CicloBlocoDisciplina[]
+  erros   Erro[]
+  lotes   LoteQuestoes[]
 
   @@unique([cargoId, nome])
   /// Alvo da chave estrangeira composta em sessoes_estudo: garante no banco
@@ -124,6 +133,7 @@ model Topico {
 
   disciplina Disciplina     @relation(fields: [disciplinaId], references: [id], onDelete: Cascade)
   sessoes    SessaoEstudo[]
+  erros      Erro[]
 
   @@unique([disciplinaId, codigoEdital])
   /// Mesma ideia: amarra o topico da sessao a disciplina informada.
@@ -163,7 +173,7 @@ model SessaoEstudo {
   /// Opcional: nem toda sessao pertence a um simulado.
   simuladoId Int? @map("simulado_id")
 
-  data DateTime @default(dbgenerated("CURRENT_DATE")) @db.Date
+  data         DateTime   @default(dbgenerated("CURRENT_DATE")) @db.Date
   /// Somente minutos. Conversao para horas e da camada de apresentacao.
   tempoMinutos Int        @map("tempo_minutos")
   tipoEstudo   TipoEstudo @map("tipo_estudo")
@@ -174,17 +184,296 @@ model SessaoEstudo {
   questoesErradas   Int? @map("questoes_erradas")
   questoesBrancas   Int? @map("questoes_brancas")
 
-  observacoes String?
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  observacoes     String?
+  /// Chave de origem quando a sessao veio de um importador (ex.: o Mentor).
+  /// Unica por cargo: e o que torna a importacao idempotente.
+  chaveImportacao String?  @map("chave_importacao") @db.VarChar(80)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   cargo      Cargo       @relation(fields: [cargoId], references: [id], onDelete: Cascade)
   disciplina Disciplina? @relation(fields: [disciplinaId, cargoId], references: [id, cargoId], onDelete: Cascade)
   topico     Topico?     @relation(fields: [topicoId, disciplinaId], references: [id, disciplinaId], onDelete: Cascade)
   simulado   Simulado?   @relation(fields: [simuladoId], references: [id], onDelete: SetNull)
 
+  @@unique([cargoId, chaveImportacao], map: "sessoes_estudo_cargo_chave_importacao_key")
   @@index([topicoId], map: "idx_sessoes_topico")
   @@index([disciplinaId], map: "idx_sessoes_disciplina")
   @@index([cargoId], map: "idx_sessoes_cargo")
   @@index([data], map: "idx_sessoes_data")
   @@map("sessoes_estudo")
+}
+
+// ---------------------------------------------------------------------------
+// Mentor: token pessoal, ciclo por horas, erros com revisao espacada, lotes de
+// questoes por confianca, provas com prazos e o plano do dia.
+//
+// Tudo pende de `usuarios`. As regras que cruzam campos (acerto_fragil so com
+// duvida/chute, acertos <= total, resultado e data da revisao andando juntos)
+// sao CHECK constraints na migration *_mentor. Ver db/schema.sql.
+// ---------------------------------------------------------------------------
+
+enum TipoBloco {
+  especifico
+  basico
+  simulado
+
+  @@map("tipo_bloco_enum")
+}
+
+enum TipoErro {
+  conceito
+  pegadinha
+  leitura
+  chute
+  esquecimento
+  acerto_fragil
+
+  @@map("tipo_erro_enum")
+}
+
+/// `nao_informado` existe porque parte do historico foi registrada sem a
+/// confianca; fica fora da calibracao.
+enum Confianca {
+  certeza
+  duvida
+  chute
+  nao_informado
+
+  @@map("confianca_enum")
+}
+
+enum ResultadoRevisao {
+  acertou
+  errou
+
+  @@map("resultado_revisao_enum")
+}
+
+enum StatusProva {
+  agendada
+  inscrito
+  realizada
+  desistiu
+
+  @@map("status_prova_enum")
+}
+
+enum TipoPrazo {
+  inscricao
+  isencao
+  pagamento
+  documentos
+  local
+  resultado
+  outro
+
+  @@map("tipo_prazo_enum")
+}
+
+enum PeriodoCard {
+  manha
+  tarde
+  noite
+
+  @@map("periodo_card_enum")
+}
+
+enum StatusCard {
+  pendente
+  parcial
+  feito
+
+  @@map("status_card_enum")
+}
+
+/// Token pessoal para a IA gravar pela API. So o sha256 fica no banco: o token
+/// em claro aparece uma unica vez, na resposta da criacao.
+model TokenApi {
+  id         Int       @id @default(autoincrement())
+  usuarioId  Int       @map("usuario_id")
+  nome       String    @db.VarChar(80)
+  /// sha256 em hexadecimal do token.
+  hash       String    @unique @db.Char(64)
+  ultimoUso  DateTime? @map("ultimo_uso") @db.Timestamptz(6)
+  revogadoEm DateTime? @map("revogado_em") @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId], map: "idx_tokens_api_usuario")
+  @@map("tokens_api")
+}
+
+/// Uma volta do ciclo por horas. A volta atual e a de maior numero.
+model CicloVolta {
+  id           Int       @id @default(autoincrement())
+  usuarioId    Int       @map("usuario_id")
+  numero       Int
+  inicio       DateTime  @db.Date
+  motivoAjuste String?   @map("motivo_ajuste")
+  concluidaEm  DateTime? @map("concluida_em") @db.Date
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  usuario Usuario      @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  blocos  CicloBloco[]
+
+  @@unique([usuarioId, numero])
+  @@map("ciclo_voltas")
+}
+
+/// Meta de horas de um grupo de disciplinas dentro da volta. O feito NAO mora
+/// aqui: e SUM de sessoes_estudo desde o inicio da volta.
+model CicloBloco {
+  id          Int       @id @default(autoincrement())
+  voltaId     Int       @map("volta_id")
+  codigo      String    @db.VarChar(10)
+  nome        String    @db.VarChar(120)
+  tipo        TipoBloco
+  metaMinutos Int       @map("meta_minutos")
+  foco        String?
+  ordem       Int       @default(0)
+
+  volta       CicloVolta             @relation(fields: [voltaId], references: [id], onDelete: Cascade)
+  disciplinas CicloBlocoDisciplina[]
+
+  @@unique([voltaId, codigo])
+  @@map("ciclo_blocos")
+}
+
+model CicloBlocoDisciplina {
+  blocoId      Int @map("bloco_id")
+  disciplinaId Int @map("disciplina_id")
+
+  bloco      CicloBloco @relation(fields: [blocoId], references: [id], onDelete: Cascade)
+  disciplina Disciplina @relation(fields: [disciplinaId], references: [id], onDelete: Cascade)
+
+  @@id([blocoId, disciplinaId])
+  @@index([disciplinaId], map: "idx_ciclo_bloco_disciplina")
+  @@map("ciclo_bloco_disciplinas")
+}
+
+/// Questao errada (ou acerto fragil). O codigo "E0001" e sequencial por usuario.
+model Erro {
+  id           Int       @id @default(autoincrement())
+  usuarioId    Int       @map("usuario_id")
+  codigo       String    @db.VarChar(12)
+  disciplinaId Int?      @map("disciplina_id")
+  topicoId     Int?      @map("topico_id")
+  tema         String    @db.VarChar(200)
+  tipoErro     TipoErro  @map("tipo_erro")
+  confianca    Confianca
+  fonte        String    @db.VarChar(80)
+  banca        String    @db.VarChar(80)
+  concurso     String?   @db.VarChar(150)
+  /// Item do edital como veio da fonte ("3.7-3.8"), quando nao casa com um topico.
+  itemEdital   String?   @map("item_edital") @db.VarChar(40)
+  enunciado    String?
+  respostaDada String?   @map("resposta_dada")
+  gabarito     String?
+  explicacao   String?
+  data         DateTime  @db.Date
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  usuario    Usuario     @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  disciplina Disciplina? @relation(fields: [disciplinaId], references: [id], onDelete: SetNull)
+  topico     Topico?     @relation(fields: [topicoId], references: [id], onDelete: SetNull)
+  revisoes   Revisao[]
+
+  @@unique([usuarioId, codigo])
+  @@index([disciplinaId], map: "idx_erros_disciplina")
+  @@map("erros")
+}
+
+/// Uma revisao espacada (1/3/7/14/30 dias). Errar recomeca a escada.
+model Revisao {
+  id           Int               @id @default(autoincrement())
+  erroId       Int               @map("erro_id")
+  dataPrevista DateTime          @map("data_prevista") @db.Date
+  resultado    ResultadoRevisao?
+  feitaEm      DateTime?         @map("feita_em") @db.Date
+
+  erro Erro @relation(fields: [erroId], references: [id], onDelete: Cascade)
+
+  @@index([erroId, dataPrevista], map: "idx_revisoes_erro_data")
+  @@map("revisoes")
+}
+
+/// Fact table da calibracao: uma linha por nivel de confianca de um lote.
+model LoteQuestoes {
+  id              Int       @id @default(autoincrement())
+  usuarioId       Int       @map("usuario_id")
+  /// Liga as linhas (uma por confianca) que formam o mesmo lote.
+  grupo           String    @db.Uuid
+  data            DateTime  @db.Date
+  disciplinaId    Int?      @map("disciplina_id")
+  banca           String    @db.VarChar(80)
+  fonte           String    @db.VarChar(80)
+  tema            String?   @db.VarChar(200)
+  itemEdital      String?   @map("item_edital") @db.VarChar(40)
+  confianca       Confianca
+  acertos         Int
+  total           Int
+  chaveImportacao String?   @map("chave_importacao") @db.VarChar(80)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  usuario    Usuario     @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  disciplina Disciplina? @relation(fields: [disciplinaId], references: [id], onDelete: SetNull)
+
+  @@unique([grupo, confianca])
+  @@unique([usuarioId, chaveImportacao])
+  @@index([usuarioId, data], map: "idx_lotes_usuario_data")
+  @@map("lotes_questoes")
+}
+
+model Prova {
+  id          Int         @id @default(autoincrement())
+  usuarioId   Int         @map("usuario_id")
+  nome        String      @db.VarChar(150)
+  banca       String?     @db.VarChar(80)
+  dataProva   DateTime?   @map("data_prova") @db.Date
+  status      StatusProva @default(agendada)
+  local       String?     @db.VarChar(200)
+  observacoes String?
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  usuario Usuario      @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  prazos  PrazoProva[]
+
+  @@index([usuarioId, dataProva], map: "idx_provas_usuario_data")
+  @@map("provas")
+}
+
+model PrazoProva {
+  id        Int       @id @default(autoincrement())
+  provaId   Int       @map("prova_id")
+  tipo      TipoPrazo
+  descricao String?   @db.VarChar(200)
+  data      DateTime  @db.Date
+  feito     Boolean   @default(false)
+
+  prova Prova @relation(fields: [provaId], references: [id], onDelete: Cascade)
+
+  @@index([provaId, data], map: "idx_prazos_prova_data")
+  @@map("prazos_prova")
+}
+
+/// Um card do plano do dia, montado pela IA.
+model PlanoCard {
+  id          Int         @id @default(autoincrement())
+  usuarioId   Int         @map("usuario_id")
+  data        DateTime    @db.Date
+  ordem       Int         @default(0)
+  periodo     PeriodoCard
+  blocoCodigo String?     @map("bloco_codigo") @db.VarChar(10)
+  titulo      String      @db.VarChar(150)
+  detalhe     String?
+  minutos     Int
+  status      StatusCard  @default(pendente)
+  link        String?     @db.VarChar(500)
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId, data], map: "idx_plano_cards_usuario_data")
+  @@map("plano_cards")
 }

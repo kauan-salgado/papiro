@@ -1,0 +1,13 @@
+{
+  "voltas": [
+    { "n": 1, "inicio": "2099-01-01", "motivo_ajuste": "Volta inventada.", "blocos": [
+      { "id": "ALF", "nome": "Alfa", "tipo": "especifico", "disciplinas": ["Materia Alfa"], "horas": 2, "foco": "foco a" },
+      { "id": "SIM", "nome": "Simulado", "tipo": "simulado", "disciplinas": ["Simulado"], "horas": 1, "foco": "" }
+    ] },
+    { "n": 2, "inicio": "2099-01-10", "motivo_ajuste": "Ajuste inventado.", "blocos": [
+      { "id": "ALF", "nome": "Alfa", "tipo": "especifico", "disciplinas": ["Materia Alfa"], "horas": 2.5, "foco": "foco b" },
+      { "id": "GAM", "nome": "Gama", "tipo": "basico", "disciplinas": ["Materia Gama"], "horas": 1 },
+      { "id": "SIM", "nome": "Simulado", "tipo": "simulado", "disciplinas": ["Simulado"], "horas": 1.5 }
+    ] }
+  ]
+}

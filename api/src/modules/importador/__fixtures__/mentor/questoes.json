@@ -1,0 +1,8 @@
+{
+  "lotes": [
+    { "fonte": "banco-ficticio", "banca": "banca-x", "disciplina": "Materia Alfa", "item_edital": "1.1", "tema": "Tema A",
+      "por_confianca": { "certeza": { "acertos": 7, "total": 8 }, "chute": { "acertos": 1, "total": 3 } }, "data": "2099-01-11" },
+    { "fonte": "revisao", "banca": "banca-x", "disciplina": "Materia Beta", "tema": "Tema B",
+      "por_confianca": { "nao_informado": { "acertos": 4, "total": 5 } }, "data": "2099-01-12" }
+  ]
+}

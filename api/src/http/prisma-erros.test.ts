@@ -60,6 +60,15 @@ describe('traduzirErroDePersistencia — CHECK constraint (23514)', () => {
   });
 });
 
+describe('traduzirErroDePersistencia — regras do Mentor', () => {
+  test('acerto fragil com certeza vira mensagem legivel', () => {
+    const traduzido = traduzirErroDePersistencia(erroDeCheck('chk_acerto_fragil_confianca'));
+
+    expect(traduzido?.status).toBe(400);
+    expect(traduzido?.message).toContain('acerto_fragil');
+  });
+});
+
 describe('traduzirErroDePersistencia — demais codigos', () => {
   test('P2003 (chave estrangeira) vira 400', () => {
     const traduzido = traduzirErroDePersistencia({

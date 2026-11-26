@@ -119,3 +119,20 @@ describe('api.remover', () => {
     await expect(api.remover('/sessoes/1')).resolves.toBeUndefined();
   });
 });
+
+describe('api.patch', () => {
+  test('envia PATCH com o corpo em JSON', async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      respostaFalsa({ success: true, data: { id: 3, status: 'feito' }, error: null }),
+    );
+
+    await expect(api.patch('/plano/cards/3', { status: 'feito' })).resolves.toEqual({
+      id: 3,
+      status: 'feito',
+    });
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/plano/cards/3',
+      expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ status: 'feito' }) }),
+    );
+  });
+});

@@ -7,6 +7,9 @@ import { PaginaEdital } from './paginas/PaginaEdital.js';
 import { PaginaEntrar } from './paginas/PaginaEntrar.js';
 import { PaginaImportar } from './paginas/PaginaImportar.js';
 import { PaginaInicial } from './paginas/PaginaInicial.js';
+import { PaginaInicio } from './paginas/PaginaInicio.js';
+import { PaginaProvas } from './paginas/PaginaProvas.js';
+import { PaginaSemana } from './paginas/PaginaSemana.js';
 import { PaginaNovoEdital } from './paginas/PaginaNovoEdital.js';
 
 /**
@@ -33,7 +36,10 @@ export function App() {
             {/* Unica tela publica: e por onde se entra. */}
             <Route path="/entrar" element={<PaginaEntrar />} />
 
-            <Route path="/" element={<Guarda><PaginaInicial /></Guarda>} />
+            <Route path="/" element={<Guarda><PaginaInicio /></Guarda>} />
+            <Route path="/editais" element={<Guarda><PaginaInicial /></Guarda>} />
+            <Route path="/semana" element={<Guarda><PaginaSemana /></Guarda>} />
+            <Route path="/provas" element={<Guarda><PaginaProvas /></Guarda>} />
             <Route path="/novo" element={<Guarda exigirConta><PaginaNovoEdital /></Guarda>} />
             <Route
               path="/cargos/:cargoId/importar"

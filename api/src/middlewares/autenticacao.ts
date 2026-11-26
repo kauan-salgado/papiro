@@ -3,6 +3,14 @@ import { env } from '../env.js';
 import { falha } from '../http/envelope.js';
 import { NOME_DO_COOKIE, usuarioDaSessao } from '../modules/auth/auth.service.js';
 import { idDaContaDeDemonstracao } from '../modules/auth/vitrine.service.js';
+import { usuarioDoTokenApi } from '../modules/tokens/tokens.service.js';
+
+/** `Authorization: Bearer <token>`; devolve o token ou null. */
+function tokenDoCabecalho(req: Request): string | null {
+  const cabecalho = req.headers.authorization;
+  const encontrado = /^Bearer\s+(\S+)\s*$/i.exec(cabecalho ?? '');
+  return encontrado?.[1] ?? null;
+}
 
 /**
  * Identifica quem esta pedindo, sem barrar ninguem. Roda antes de todas as
@@ -21,11 +29,20 @@ export function carregarUsuario(vitrinePublica = env.VITRINE_PUBLICA) {
     req.usuario = (await usuarioDaSessao(token)) ?? undefined;
   }
 
+  // Token pessoal (a IA gravando pela API). O cookie, quando valido, vence.
+  const tokenApi = req.usuario ? null : tokenDoCabecalho(req);
+
+  if (tokenApi) {
+    req.usuario = (await usuarioDoTokenApi(tokenApi)) ?? undefined;
+  }
+
   // Visitante entra na vitrine: recebe a identidade da conta de demonstracao,
   // e nada mais. Os mesmos filtros de posse que protegem uma conta de outra
   // passam a valer aqui — o visitante nao alcanca dado de ninguem, so o do
   // catalogo de exemplo. E `visitante` marca que essa identidade e emprestada.
-  if (!req.usuario && vitrinePublica) {
+  // Quem mandou um token invalido ou revogado recebe 401, e nao a vitrine:
+  // virar visitante mascararia o erro de credencial da IA.
+  if (!req.usuario && !tokenApi && vitrinePublica) {
     const idDaDemonstracao = await idDaContaDeDemonstracao();
 
     if (idDaDemonstracao !== null) {

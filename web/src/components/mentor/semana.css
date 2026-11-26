@@ -1,0 +1,168 @@
+/* --------------------------------------------------------------------------
+   Semana: no celular, um dia por linha com o dia na margem (como agenda de
+   papel); a partir de 64rem, sete colunas.
+   -------------------------------------------------------------------------- */
+
+.dias {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dia > article {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: var(--space-sm);
+  block-size: 100%;
+  padding: var(--space-sm);
+  background-color: var(--color-paper-raised);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+}
+
+.dia[data-vazio] > article {
+  background-color: transparent;
+  border-style: dashed;
+}
+
+.dia[data-hoje] > article {
+  border-color: var(--color-accent);
+  box-shadow: inset 3px 0 0 var(--color-accent), var(--shadow-raised);
+}
+
+.dia__cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.dia__titulo {
+  display: grid;
+  font-size: var(--text-lead);
+}
+
+.dia__semana {
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.dia[data-hoje] .dia__semana {
+  color: var(--color-accent);
+}
+
+.dia__data {
+  font-variant-numeric: tabular-nums;
+}
+
+.dia__hoje {
+  align-self: flex-start;
+  padding: 0.02rem 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-accent-ink);
+  background-color: var(--color-accent);
+  border-radius: 2px;
+}
+
+.dia__minutos {
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  color: var(--color-ink-soft);
+}
+
+.dia__vazio {
+  align-self: center;
+  margin: 0;
+  font-size: var(--text-small);
+  font-style: italic;
+  color: var(--color-ink-soft);
+}
+
+.dia__cards {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dia__card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-xs);
+  align-items: start;
+}
+
+.dia__marca {
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  margin-block-start: 0.35rem;
+  border: 2px solid var(--color-ink-faint);
+  border-radius: 50%;
+}
+
+.dia__card[data-status='parcial'] .dia__marca {
+  border-color: var(--color-attention);
+  background: linear-gradient(90deg, var(--color-attention) 50%, transparent 50%);
+}
+
+.dia__card[data-status='feito'] .dia__marca {
+  border-color: var(--color-positive);
+  background-color: var(--color-positive);
+}
+
+.dia__card-corpo {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.dia__card-titulo {
+  font-size: var(--text-small);
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.dia__card[data-status='feito'] .dia__card-titulo {
+  color: var(--color-ink-soft);
+}
+
+.dia__card-meta {
+  font-size: var(--text-caption);
+  color: var(--color-ink-soft);
+}
+
+@media (min-width: 64rem) {
+  .dias {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .dia > article {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-content: start;
+    min-block-size: 14rem;
+  }
+
+  .dia__cabecalho {
+    padding-block-end: var(--space-xs);
+    border-block-end: 1px solid var(--color-rule);
+  }
+
+  .dia[data-hoje] > article {
+    box-shadow: inset 0 3px 0 var(--color-accent), var(--shadow-lifted);
+  }
+
+  .dia__vazio {
+    align-self: start;
+  }
+}

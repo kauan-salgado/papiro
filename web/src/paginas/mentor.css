@@ -1,0 +1,95 @@
+/* --------------------------------------------------------------------------
+   Paginas do Mentor (Hoje, Semana, Provas): cabecalho editorial e grades.
+   -------------------------------------------------------------------------- */
+
+.mentor-cabecalho {
+  margin-block-end: var(--space-md);
+}
+
+.mentor-cabecalho--com-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.mentor-cabecalho__sobrenome {
+  margin: 0 0 var(--space-2xs);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.mentor-cabecalho__titulo {
+  font-size: var(--text-title);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.mentor-cabecalho__titulo::first-letter {
+  text-transform: uppercase;
+}
+
+.mentor-cabecalho__resumo {
+  margin: var(--space-2xs) 0 0;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+/* ------------------------------------------------------------------ hoje -- */
+
+.hoje__grade {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+@media (min-width: 60rem) {
+  .hoje__grade {
+    grid-template-columns: minmax(0, 1.7fr) minmax(18rem, 1fr);
+    align-items: start;
+    gap: var(--space-lg);
+  }
+}
+
+/* ------------------------------------------------------------- paginador -- */
+
+.paginador {
+  display: flex;
+  gap: var(--space-2xs);
+}
+
+.paginador__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-sm);
+  font-size: var(--text-small);
+  color: var(--color-ink);
+  text-decoration: none;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--duration-fast) var(--ease-out-expo),
+    border-color var(--duration-fast) var(--ease-out-expo);
+}
+
+.paginador__link:hover {
+  background-color: var(--color-paper-raised);
+  border-color: var(--color-ink-faint);
+}
+
+.paginador__link:active {
+  transform: translateY(1px);
+}
+
+.paginador__link--atual {
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.texto-negativo { color: var(--color-negative); }
+.texto-atencao { color: var(--color-attention); }

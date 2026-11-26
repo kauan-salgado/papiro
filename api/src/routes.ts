@@ -8,12 +8,19 @@ import {
 import { modoDemonstracao } from './middlewares/modo-demo.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { cargosRoutes } from './modules/cargos/cargos.routes.js';
+import { cicloRoutes } from './modules/ciclo/ciclo.routes.js';
 import { concursosRoutes } from './modules/concursos/concursos.routes.js';
 import { dashboardRoutes } from './modules/dashboard/dashboard.routes.js';
 import { exemplosRoutes } from './modules/exemplos/exemplos.routes.js';
 import { disciplinasRoutes } from './modules/disciplinas/disciplinas.routes.js';
+import { errosRoutes, revisoesRoutes } from './modules/erros/erros.routes.js';
+import { hojeRoutes } from './modules/hoje/hoje.routes.js';
+import { calibracaoRoutes, lotesRoutes } from './modules/lotes/lotes.routes.js';
+import { planoRoutes } from './modules/plano/plano.routes.js';
+import { prazosRoutes, provasRoutes } from './modules/provas/provas.routes.js';
 import { sessoesRoutes } from './modules/sessoes/sessoes.routes.js';
 import { simuladosRoutes } from './modules/simulados/simulados.routes.js';
+import { tokensRoutes } from './modules/tokens/tokens.routes.js';
 import { topicosRoutes } from './modules/topicos/topicos.routes.js';
 import { healthRoutes } from './routes/health.routes.js';
 
@@ -51,6 +58,18 @@ export function criarRotas({
   routes.use('/sessoes', sessoesRoutes);
   routes.use('/dashboard', dashboardRoutes);
   routes.use('/exemplos', exemplosRoutes);
+
+  // Mentor
+  routes.use('/tokens', tokensRoutes);
+  routes.use('/hoje', hojeRoutes);
+  routes.use('/plano', planoRoutes);
+  routes.use('/ciclo', cicloRoutes);
+  routes.use('/erros', errosRoutes);
+  routes.use('/revisoes', revisoesRoutes);
+  routes.use('/lotes', lotesRoutes);
+  routes.use('/calibracao', calibracaoRoutes);
+  routes.use('/provas', provasRoutes);
+  routes.use('/prazos', prazosRoutes);
 
   return routes;
 }

@@ -1,0 +1,224 @@
+/* --------------------------------------------------------------------------
+   Cards do plano e botao de status. Mobile primeiro: alvo de toque >= 44px,
+   status sempre a direita do titulo, nada que dependa de hover.
+   -------------------------------------------------------------------------- */
+
+.cards-plano {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-plano {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'meta status'
+    'titulo status'
+    'detalhe status'
+    'link status';
+  column-gap: var(--space-sm);
+  align-items: start;
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md);
+  background-color: var(--color-paper-raised);
+  border: 1px solid var(--color-rule);
+  border-inline-start: 3px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  animation: surgir var(--duration-normal) var(--ease-out-expo) both;
+  transition: border-color var(--duration-fast) var(--ease-out-expo);
+}
+
+.card-plano:nth-child(2) { animation-delay: 40ms; }
+.card-plano:nth-child(3) { animation-delay: 80ms; }
+.card-plano:nth-child(n + 4) { animation-delay: 120ms; }
+
+.card-plano[data-da-vez] {
+  padding-block: var(--space-md);
+  border-color: var(--color-rule);
+  border-inline-start-color: var(--color-accent);
+  box-shadow: var(--shadow-raised);
+}
+
+.card-plano[data-status='parcial'] {
+  border-inline-start-color: var(--color-attention);
+}
+
+.card-plano[data-status='feito'] {
+  background-color: transparent;
+  border-inline-start-color: var(--color-positive);
+  border-style: solid dashed dashed solid;
+}
+
+.card-plano__meta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-xs);
+  margin: 0;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.card-plano__minutos {
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-plano__agora {
+  padding: 0.05rem 0.4rem;
+  font-weight: 600;
+  color: var(--color-accent-ink);
+  background-color: var(--color-accent);
+  border-radius: 2px;
+}
+
+.card-plano__titulo {
+  grid-area: titulo;
+  margin-block-start: var(--space-2xs);
+  font-size: var(--text-lead);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.card-plano[data-da-vez] .card-plano__titulo {
+  font-size: var(--text-title);
+}
+
+.card-plano[data-status='feito'] .card-plano__titulo {
+  color: var(--color-ink-soft);
+}
+
+.card-plano__detalhe {
+  grid-area: detalhe;
+  margin: var(--space-2xs) 0 0;
+  max-inline-size: var(--measure);
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.card-plano__link {
+  grid-area: link;
+  justify-self: start;
+  margin-block-start: var(--space-xs);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.card-plano__status {
+  grid-area: status;
+  align-self: center;
+}
+
+/* ------------------------------------------------------------------ status -- */
+
+.status {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-inline-size: 4.25rem;
+  min-block-size: 3.5rem;
+  padding: var(--space-xs);
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--color-ink-soft);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--duration-fast) var(--ease-out-expo),
+    background-color var(--duration-fast) var(--ease-out-expo),
+    border-color var(--duration-fast) var(--ease-out-expo);
+}
+
+.status:hover:not(:disabled) {
+  background-color: var(--color-paper-sunken);
+  border-color: var(--color-rule);
+}
+
+.status:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.status:disabled {
+  cursor: default;
+}
+
+.status__marca {
+  position: relative;
+  display: block;
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  border: 2px solid var(--color-ink-faint);
+  border-radius: 50%;
+  transition: transform var(--duration-normal) var(--ease-out-expo);
+}
+
+.status[data-status='parcial'] { color: var(--color-attention); }
+.status[data-status='parcial'] .status__marca {
+  border-color: var(--color-attention);
+  background: linear-gradient(90deg, var(--color-attention) 50%, transparent 50%);
+}
+
+.status[data-status='feito'] { color: var(--color-positive); }
+.status[data-status='feito'] .status__marca {
+  border-color: var(--color-positive);
+  background-color: var(--color-positive);
+  transform: scale(1.06);
+}
+
+/* Check desenhado com duas bordas: sem icone, sem fonte extra. */
+.status[data-status='feito'] .status__marca::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 0.28rem;
+  inset-inline-start: 0.48rem;
+  inline-size: 0.38rem;
+  block-size: 0.7rem;
+  border: solid var(--color-accent-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* ------------------------------------------------------------- aviso erro -- */
+
+.aviso-erro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  margin-block: var(--space-md);
+  padding: var(--space-xs) var(--space-sm);
+  color: var(--color-ink);
+  background-color: var(--color-accent-wash);
+  border: 1px solid var(--color-negative);
+  border-inline-start-width: 3px;
+  border-radius: var(--radius-sm);
+  animation: surgir var(--duration-normal) var(--ease-out-expo) both;
+}
+
+.aviso-erro__texto {
+  margin: 0;
+  font-size: var(--text-small);
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

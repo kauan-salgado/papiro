@@ -1,0 +1,11 @@
+{
+  "sessoes": [
+    { "toggl_id": 111, "data": "2099-01-02", "inicio": "2099-01-02T08:00:00-03:00", "fim": "2099-01-02T08:30:00-03:00", "minutos": 30, "disciplina": "Daily study", "itens": ["Daily study"], "nota": "" },
+    { "fonte": "manual", "data": "2099-01-11", "minutos": 60, "disciplina": "Materia Alfa", "itens": ["1.2"], "nota": "questoes inventadas" },
+    { "fonte": "manual", "data": "2099-01-11", "minutos": 60, "disciplina": "Materia Alfa", "itens": ["1.2"], "nota": "questoes inventadas" },
+    { "fonte": "manual", "data": "2099-01-12", "minutos": 45, "disciplina": "Materia Gama", "itens": ["Materia Gama"], "nota": "" },
+    { "fonte": "manual", "data": "2099-01-12", "minutos": 20, "disciplina": "Revisão", "itens": ["Revisão"], "nota": "" },
+    { "fonte": "manual", "data": "2099-01-13", "minutos": 50, "disciplina": "Simulado", "itens": ["Simulado"], "nota": "simulado inventado" },
+    { "fonte": "manual", "data": "2099-01-13", "minutos": 0, "disciplina": "Materia Beta", "itens": ["2.1"], "nota": "zerada" }
+  ]
+}

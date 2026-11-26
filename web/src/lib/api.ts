@@ -52,5 +52,7 @@ export const api = {
   get: <T>(caminho: string) => requisitar<T>(caminho),
   post: <T>(caminho: string, corpo: unknown) =>
     requisitar<T>(caminho, { method: 'POST', body: JSON.stringify(corpo) }),
+  patch: <T>(caminho: string, corpo: unknown) =>
+    requisitar<T>(caminho, { method: 'PATCH', body: JSON.stringify(corpo) }),
   remover: (caminho: string) => requisitar<void>(caminho, { method: 'DELETE' }),
 };

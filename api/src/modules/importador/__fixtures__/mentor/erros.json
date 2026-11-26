@@ -1,0 +1,32 @@
+{
+  "pontos_fracos_iniciais": ["inventado"],
+  "erros": [
+    {
+      "id": "E0001", "data": "2099-01-05", "fonte": "banco-ficticio", "banca": "banca-x", "disciplina": "Materia Alfa",
+      "item_edital": "1.1", "confianca": "certeza", "concurso": "Concurso Z", "tema": "Tema inventado um",
+      "tipo_erro": "conceito", "enunciado": "Enunciado inventado.", "resposta_dada": "C", "gabarito": "E",
+      "explicacao": "Explicacao inventada.",
+      "revisoes": [
+        { "data": "2099-01-06", "resultado": "acertou" },
+        { "data": "2099-01-09", "resultado": "errou" },
+        { "data": "2099-01-10", "resultado": null },
+        { "data": "2099-01-12", "resultado": null },
+        { "data": "2099-01-16", "resultado": null },
+        { "data": "2099-01-23", "resultado": null },
+        { "data": "2099-02-08", "resultado": null }
+      ]
+    },
+    {
+      "id": "E0007", "data": "2099-01-08", "fonte": "quiz", "banca": "banca-x", "disciplina": "Materia Delta",
+      "item_edital": "3.7-3.8", "confianca": "duvida", "concurso": "Quiz 08/01", "tema": "Tema inventado dois",
+      "tipo_erro": "acerto_fragil", "enunciado": "", "resposta_dada": "", "gabarito": "", "explicacao": "",
+      "revisoes": [
+        { "data": "2099-01-09", "resultado": null },
+        { "data": "2099-01-11", "resultado": null },
+        { "data": "2099-01-15", "resultado": null },
+        { "data": "2099-01-22", "resultado": null },
+        { "data": "2099-02-07", "resultado": null }
+      ]
+    }
+  ]
+}

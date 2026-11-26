@@ -128,6 +128,38 @@ describe('visitante nao escreve', () => {
     await request(comVitrine).delete(`/api/topicos/${topicoDaDemonstracao}`).expect(401);
   });
 
+  test.each([
+    ['POST', '/api/erros'],
+    ['POST', '/api/erros/E0001/revisar'],
+    ['POST', '/api/lotes'],
+    ['POST', '/api/provas'],
+    ['POST', '/api/ciclo/voltas'],
+    ['POST', '/api/tokens'],
+    ['PUT', '/api/plano/2030-01-01'],
+    ['PATCH', '/api/plano/cards/1'],
+    ['PATCH', '/api/provas/1'],
+    ['PATCH', '/api/prazos/1'],
+    ['DELETE', '/api/tokens/1'],
+  ])('mentor: %s %s responde 401', async (metodo, caminho) => {
+    const cliente = request(comVitrine);
+    const pedido =
+      metodo === 'PUT'
+        ? cliente.put(caminho)
+        : metodo === 'PATCH'
+          ? cliente.patch(caminho)
+          : metodo === 'DELETE'
+            ? cliente.delete(caminho)
+            : cliente.post(caminho);
+
+    await pedido.send({}).expect(401);
+  });
+
+  test('o visitante le o painel da demonstracao, mas nao a lista de tokens dela', async () => {
+    await request(comVitrine).get('/api/hoje').expect(200);
+    await request(comVitrine).get('/api/provas').expect(200);
+    await request(comVitrine).get('/api/tokens').expect(401);
+  });
+
   test('o topico da demonstracao continua la depois das tentativas', async () => {
     const topico = await prisma.topico.findUnique({ where: { id: topicoDaDemonstracao } });
 
