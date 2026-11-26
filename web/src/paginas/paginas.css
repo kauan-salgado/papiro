@@ -336,7 +336,7 @@
 }
 
 .entrar__botao:hover {
-  background-color: oklch(18% 0.02 60);
+  background-color: var(--color-ink-strong);
 }
 
 .entrar__botao:active {

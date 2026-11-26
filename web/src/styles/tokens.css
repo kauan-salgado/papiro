@@ -1,7 +1,8 @@
 /* ---------------------------------------------------------------------------
    Papiro — design tokens
    Direcao visual: editorial impresso. Papel quente, tinta escura, um unico
-   acento de carimbo (terracota). Nada de dark mode automatico.
+   acento de carimbo (terracota). O tema escuro e o mesmo papel, a noite:
+   segue o sistema, e o botao do cabecalho fixa a escolha em data-theme.
    --------------------------------------------------------------------------- */
 :root {
   /* Superficies e tinta */
@@ -23,6 +24,14 @@
   --color-positive: oklch(50% 0.12 145);
   --color-attention: oklch(55% 0.13 70);
   --color-negative: oklch(52% 0.18 25);
+  --color-accent-strong: oklch(45% 0.15 32);
+  --color-negative-wash: oklch(95% 0.03 25);
+  --color-ink-strong: oklch(18% 0.02 60);
+  --color-no-data: oklch(84% 0.01 60);
+  --texture-a: oklch(92% 0.03 80 / 0.55);
+  --texture-b: oklch(95% 0.02 45 / 0.6);
+  --shadow-tint: oklch(24% 0.02 60);
+  color-scheme: light;
 
   /* Tipografia: duas familias, papeis distintos */
   --font-display: 'Spectral', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
@@ -54,11 +63,67 @@
   --radius-md: 6px;
 
   /* Profundidade discreta, como papel sobre papel */
-  --shadow-raised: 0 1px 2px oklch(24% 0.02 60 / 0.06), 0 6px 18px oklch(24% 0.02 60 / 0.05);
-  --shadow-lifted: 0 2px 4px oklch(24% 0.02 60 / 0.08), 0 14px 34px oklch(24% 0.02 60 / 0.08);
+  --shadow-raised: 0 1px 2px oklch(from var(--shadow-tint) l c h / 0.06), 0 6px 18px oklch(from var(--shadow-tint) l c h / 0.05);
+  --shadow-lifted: 0 2px 4px oklch(from var(--shadow-tint) l c h / 0.08), 0 14px 34px oklch(from var(--shadow-tint) l c h / 0.08);
 
   /* Movimento */
   --duration-fast: 140ms;
   --duration-normal: 260ms;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Papel a noite. O bloco aparece duas vezes de proposito: uma para quem
+   segue o sistema, outra para quem fixou a escolha no botao. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-paper: oklch(19% 0.012 70);
+    --color-paper-raised: oklch(23.5% 0.013 70);
+    --color-paper-sunken: oklch(15.5% 0.01 70);
+    --color-ink: oklch(92% 0.014 85);
+    --color-ink-soft: oklch(76% 0.014 80);
+    --color-ink-faint: oklch(66% 0.012 80);
+    --color-rule: oklch(33% 0.014 70);
+    --color-accent: oklch(72% 0.13 38);
+    --color-accent-ink: oklch(17% 0.02 60);
+    --color-accent-wash: oklch(30% 0.05 38);
+    --color-positive: oklch(74% 0.13 145);
+    --color-attention: oklch(78% 0.13 78);
+    --color-negative: oklch(71% 0.16 25);
+    --color-accent-strong: oklch(78% 0.12 38);
+    --color-negative-wash: oklch(27% 0.05 25);
+    --color-ink-strong: oklch(98% 0.01 85);
+    --color-no-data: oklch(40% 0.01 60);
+    --texture-a: oklch(26% 0.03 80 / 0.45);
+    --texture-b: oklch(24% 0.03 45 / 0.4);
+    --shadow-tint: oklch(0% 0 0);
+    --shadow-raised: 0 1px 2px oklch(0% 0 0 / 0.35), 0 6px 18px oklch(0% 0 0 / 0.28);
+    --shadow-lifted: 0 2px 4px oklch(0% 0 0 / 0.4), 0 14px 34px oklch(0% 0 0 / 0.36);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --color-paper: oklch(19% 0.012 70);
+  --color-paper-raised: oklch(23.5% 0.013 70);
+  --color-paper-sunken: oklch(15.5% 0.01 70);
+  --color-ink: oklch(92% 0.014 85);
+  --color-ink-soft: oklch(76% 0.014 80);
+  --color-ink-faint: oklch(66% 0.012 80);
+  --color-rule: oklch(33% 0.014 70);
+  --color-accent: oklch(72% 0.13 38);
+  --color-accent-ink: oklch(17% 0.02 60);
+  --color-accent-wash: oklch(30% 0.05 38);
+  --color-positive: oklch(74% 0.13 145);
+  --color-attention: oklch(78% 0.13 78);
+  --color-negative: oklch(71% 0.16 25);
+  --color-accent-strong: oklch(78% 0.12 38);
+  --color-negative-wash: oklch(27% 0.05 25);
+  --color-ink-strong: oklch(98% 0.01 85);
+  --color-no-data: oklch(40% 0.01 60);
+  --texture-a: oklch(26% 0.03 80 / 0.45);
+  --texture-b: oklch(24% 0.03 45 / 0.4);
+  --shadow-tint: oklch(0% 0 0);
+  --shadow-raised: 0 1px 2px oklch(0% 0 0 / 0.35), 0 6px 18px oklch(0% 0 0 / 0.28);
+  --shadow-lifted: 0 2px 4px oklch(0% 0 0 / 0.4), 0 14px 34px oklch(0% 0 0 / 0.36);
+  color-scheme: dark;
 }

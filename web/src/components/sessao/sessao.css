@@ -173,7 +173,7 @@
   padding: var(--space-xs) var(--space-sm);
   font-size: var(--text-small);
   color: var(--color-negative);
-  background-color: oklch(95% 0.03 25);
+  background-color: var(--color-negative-wash);
   border-inline-start: 3px solid var(--color-negative);
   border-radius: var(--radius-sm);
 }

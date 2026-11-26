@@ -71,7 +71,7 @@ export function GraficoTempoPorDisciplina({ disciplinas }: PropsTempo) {
         <XAxis type="number" {...EIXO} tickFormatter={(valor: number) => formatarDuracao(valor)} />
         <YAxis type="category" dataKey="nome" width={compacto ? 112 : 210} {...EIXO} />
         <Tooltip
-          cursor={{ fill: 'oklch(94.5% 0.016 85)' }}
+          cursor={{ fill: 'var(--color-paper-sunken)' }}
           contentStyle={ESTILO_TOOLTIP}
           formatter={(valor) => [formatarDuracao(Number(valor ?? 0)), 'Tempo investido']}
         />
@@ -122,7 +122,7 @@ export function GraficoRankingTopicos({ topicos }: PropsRanking) {
         <XAxis type="number" domain={[0, 100]} unit="%" {...EIXO} />
         <YAxis type="category" dataKey="nome" width={compacto ? 48 : 280} {...EIXO} />
         <Tooltip
-          cursor={{ fill: 'oklch(94.5% 0.016 85)' }}
+          cursor={{ fill: 'var(--color-paper-sunken)' }}
           contentStyle={ESTILO_TOOLTIP}
           formatter={(valor) => [formatarPercentual(Number(valor ?? 0)), 'Acerto']}
         />

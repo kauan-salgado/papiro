@@ -37,7 +37,7 @@
 }
 
 .botao--primario:hover:not(:disabled) {
-  background-color: oklch(45% 0.15 32);
+  background-color: var(--color-accent-strong);
 }
 
 .botao--sutil {

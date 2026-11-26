@@ -12,7 +12,7 @@
   padding-block-end: env(safe-area-inset-bottom);
   background-color: var(--color-paper-raised);
   border-block-start: 1px solid var(--color-rule);
-  box-shadow: 0 -6px 18px oklch(24% 0.02 60 / 0.06);
+  box-shadow: 0 -6px 18px oklch(from var(--shadow-tint) l c h / 0.12);
 }
 
 .abas-principais__lista {

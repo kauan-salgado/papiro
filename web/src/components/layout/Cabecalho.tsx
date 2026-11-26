@@ -3,6 +3,7 @@ import { useCargos } from '../../hooks/useEdital.js';
 import { useEhVisitante } from '../../hooks/useAmbiente.js';
 import { useSair, useUsuario } from '../../hooks/useUsuario.js';
 import { Botao } from '../ui/Botao.js';
+import { BotaoTema } from './BotaoTema.js';
 import './layout.css';
 
 /**
@@ -48,6 +49,8 @@ export function Cabecalho() {
             </select>
           </label>
         )}
+
+        <BotaoTema />
 
         {ehVisitante && (
           <Link to="/entrar" className="cabecalho-app__entrar">
