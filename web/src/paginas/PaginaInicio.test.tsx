@@ -24,14 +24,14 @@ describe('PaginaInicio', () => {
     responder(USUARIO);
     renderComProvedores(<PaginaInicio />);
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'quinta, 26 de novembro' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Um passo de cada vez.' })).toBeInTheDocument();
   });
 
   test('visitante da vitrine abre no Hoje da demonstracao', async () => {
     responder(null, SAUDE_VITRINE);
     renderComProvedores(<PaginaInicio />);
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'quinta, 26 de novembro' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Um passo de cada vez.' })).toBeInTheDocument();
   });
 
   test('sem conta e sem vitrine, sobra a lista de editais', async () => {

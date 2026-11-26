@@ -41,6 +41,16 @@ export function minutosPlanejados(cards: readonly PlanoCard[]): number {
   return cards.reduce((soma, card) => soma + card.minutos, 0);
 }
 
+const PESO_DO_STATUS: Readonly<Record<StatusCard, number>> = { pendente: 0, parcial: 0.5, feito: 1 };
+
+/** Quanto do dia ja foi, de 0 a 100. Card parcial vale meio; dia sem card vale 0. */
+export function percentualDoDia(cards: readonly PlanoCard[]): number {
+  if (cards.length === 0) return 0;
+
+  const soma = cards.reduce((total, card) => total + PESO_DO_STATUS[card.status], 0);
+  return Math.round((soma / cards.length) * 100);
+}
+
 /** O card que responde "o que estudo agora?": o primeiro que nao esta feito. */
 export function cardDaVez(cards: readonly PlanoCard[]): PlanoCard | null {
   return ordenarCards(cards).find((card) => card.status !== 'feito') ?? null;

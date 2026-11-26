@@ -349,3 +349,204 @@
   font-size: var(--text-caption);
   color: var(--color-ink-faint);
 }
+
+/* --------------------------------------------------------------------------
+   Desempenho (direcao "Ponto"): o anel do acerto geral, um anel por
+   disciplina, o tempo em barras e os pontos fracos em lista.
+   -------------------------------------------------------------------------- */
+
+.desempenho {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.geral {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.125rem;
+  padding: var(--space-md);
+  background-color: var(--superficie-elev);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-card);
+  box-shadow: var(--sombra-elev);
+}
+
+.geral__numeros {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.geral__numeros div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.geral__numeros dd {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.geral__numeros dt {
+  font-size: var(--text-contexto);
+  color: var(--texto-suave);
+}
+
+.cartao-secao {
+  min-inline-size: 0;
+  padding: 1.125rem;
+  background-color: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-card);
+}
+
+.cartao-secao__cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-sm);
+  margin-block-end: 14px;
+}
+
+.cartao-secao__titulo {
+  font-size: var(--text-lead);
+}
+
+.cartao-secao__nota {
+  margin: 0;
+  font-size: var(--text-rotulo);
+  color: var(--texto-suave);
+}
+
+/* Quatro colunas a partir de 480px. Abaixo disso sao tres: aqui o rotulo e o
+   nome inteiro da disciplina, e em quatro colunas ele quebrava no meio da palavra. */
+.disciplinas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.disciplinas__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+  padding: 6px 2px;
+  text-align: center;
+  border-radius: var(--raio-item);
+  transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.disciplinas__item:hover {
+  transform: translateY(-2px);
+}
+
+.disciplinas__item[data-selecionada] {
+  outline: 1px solid var(--acento);
+}
+
+.disciplinas__nome {
+  font-size: var(--text-rotulo);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--texto);
+  text-decoration: none;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 30rem) {
+  .disciplinas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* O item inteiro e o alvo do link, nao so o nome. */
+.disciplinas__nome::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--raio-item);
+}
+
+.disciplinas__nome:focus-visible {
+  outline: none;
+}
+
+.disciplinas__nome:focus-visible::after {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.fracos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fracos__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.fracos__nome {
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.fracos__nome:hover {
+  color: var(--acento);
+}
+
+.fracos__detalhe {
+  margin: 1px 0 0;
+  font-size: var(--text-rotulo);
+  color: var(--texto-suave);
+}
+
+.fracos__percentual {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--sem-dado);
+  white-space: nowrap;
+}
+
+.fracos__percentual[data-faixa='critico'] { color: var(--negativo); }
+.fracos__percentual[data-faixa='atencao'] { color: var(--atencao); }
+.fracos__percentual[data-faixa='bom'] { color: var(--positivo); }
+
+@media (min-width: 1024px) {
+  .desempenho {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .geral,
+  .desempenho > .cartao-secao:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .disciplinas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

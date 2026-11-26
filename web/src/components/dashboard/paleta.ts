@@ -4,15 +4,15 @@
  * escuro sem repetir valor aqui.
  */
 export const CORES = {
-  tinta: 'var(--color-ink)',
-  tintaSuave: 'var(--color-ink-soft)',
-  regua: 'var(--color-rule)',
-  papelFundo: 'var(--color-paper-raised)',
-  acento: 'var(--color-accent)',
-  positivo: 'var(--color-positive)',
-  atencao: 'var(--color-attention)',
-  negativo: 'var(--color-negative)',
-  semDados: 'var(--color-no-data)',
+  tinta: 'var(--texto)',
+  tintaSuave: 'var(--texto-suave)',
+  regua: 'var(--linha)',
+  papelFundo: 'var(--superficie-elev)',
+  acento: 'var(--acento)',
+  positivo: 'var(--positivo)',
+  atencao: 'var(--atencao)',
+  negativo: 'var(--negativo)',
+  semDados: 'var(--sem-dado)',
 } as const;
 
 export function corPorDesempenho(percentual: number | null): string {

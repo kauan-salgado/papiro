@@ -32,14 +32,16 @@ export function PaginaProvas() {
 
   return (
     <div className="provas">
-      <header className="mentor-cabecalho">
-        <p className="mentor-cabecalho__sobrenome">Provas</p>
-        <h1 className="mentor-cabecalho__titulo">O que vence primeiro</h1>
-        {provas.length > 0 && (
-          <p className="mentor-cabecalho__resumo">
-            {vencidos > 0 && <strong className="texto-negativo">{vencidos} {vencidos === 1 ? 'prazo vencido' : 'prazos vencidos'} · </strong>}
-            {urgentes > 0 && <strong className="texto-atencao">{urgentes} em até 3 dias · </strong>}
-            {provas.length} {provas.length === 1 ? 'prova' : 'provas'}
+      <header className="tela-cabecalho">
+        <p className="tela-cabecalho__contexto">
+          {provas.length === 0 ? 'Nenhuma prova' : `${provas.length} ${provas.length === 1 ? 'prova' : 'provas'}`}
+        </p>
+        <h1 className="tela-cabecalho__titulo">Provas</h1>
+        {(vencidos > 0 || urgentes > 0) && (
+          <p className="tela-cabecalho__resumo">
+            {vencidos > 0 && <strong className="texto-negativo">{vencidos} {vencidos === 1 ? 'prazo vencido' : 'prazos vencidos'}</strong>}
+            {vencidos > 0 && urgentes > 0 && ' · '}
+            {urgentes > 0 && <strong className="texto-atencao">{urgentes} em até 3 dias</strong>}
           </p>
         )}
       </header>
@@ -57,7 +59,7 @@ export function PaginaProvas() {
           descricao="Quando uma prova for registrada, os prazos dela (inscrição, isenção, boleto, documentos) aparecem aqui em ordem."
         />
       ) : (
-        <ol className="linha-do-tempo">
+        <ol className="concursos">
           {ordenarProvas(provas).map((prova) => (
             <ProvaNaLinha
               key={prova.id}

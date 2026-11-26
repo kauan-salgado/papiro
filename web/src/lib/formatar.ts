@@ -63,3 +63,22 @@ export function faixaDeDesempenho(percentual: number | null): 'sem-dados' | 'cri
 
   return percentual < 75 ? 'atencao' : 'bom';
 }
+
+/**
+ * Duracao curta, para caber num numero grande: "10h10", "4h", "45min", "0h".
+ * O `formatarDuracao` ("10h 10min") continua sendo o do texto corrido.
+ */
+export function horasCompactas(minutos: number): string {
+  if (minutos <= 0) {
+    return '0h';
+  }
+
+  const horas = Math.floor(minutos / MINUTOS_POR_HORA);
+  const resto = minutos % MINUTOS_POR_HORA;
+
+  if (horas === 0) {
+    return `${resto}min`;
+  }
+
+  return resto === 0 ? `${horas}h` : `${horas}h${String(resto).padStart(2, '0')}`;
+}

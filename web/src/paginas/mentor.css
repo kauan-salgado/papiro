@@ -2,6 +2,8 @@
    Paginas do Mentor (Hoje, Semana, Provas): cabecalho editorial e grades.
    -------------------------------------------------------------------------- */
 
+/* Rotulo de contexto em coral, titulo grande embaixo: o cabecalho de toda tela. */
+.tela-cabecalho,
 .mentor-cabecalho {
   margin-block-end: var(--space-md);
 }
@@ -14,18 +16,22 @@
   gap: var(--space-sm);
 }
 
+.tela-cabecalho__contexto,
 .mentor-cabecalho__sobrenome {
-  margin: 0 0 var(--space-2xs);
-  font-size: var(--text-caption);
-  font-weight: 600;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--color-accent);
+  margin: 0 0 6px;
+  font-size: var(--text-contexto);
+  font-weight: 700;
+  color: var(--acento);
 }
 
+.tela-cabecalho__contexto::first-letter {
+  text-transform: uppercase;
+}
+
+.tela-cabecalho__titulo,
 .mentor-cabecalho__titulo {
   font-size: var(--text-title);
-  letter-spacing: -0.02em;
+  line-height: 1.1;
   text-wrap: balance;
 }
 
@@ -33,25 +39,55 @@
   text-transform: uppercase;
 }
 
+.tela-cabecalho__resumo,
 .mentor-cabecalho__resumo {
-  margin: var(--space-2xs) 0 0;
+  margin: 6px 0 0;
   font-size: var(--text-small);
-  color: var(--color-ink-soft);
+  color: var(--texto-suave);
 }
 
 /* ------------------------------------------------------------------ hoje -- */
 
+/*
+ * Celular: uma coluna, na ordem Proximo -> numeros -> trilha -> ciclo ->
+ * provas. As duas colunas do desktop se desfazem (display: contents) para os
+ * blocos poderem se intercalar.
+ */
 .hoje__grade {
-  display: grid;
-  gap: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
 }
 
-@media (min-width: 60rem) {
+.hoje__principal,
+.hoje__lateral {
+  display: contents;
+}
+
+.hoje__grade .proximo { order: 1; }
+.hoje__grade .numeros { order: 2; }
+.hoje__grade .trilha { order: 3; margin-block-start: 10px; }
+.hoje__grade .painel { order: 4; }
+.hoje__grade .hoje__vazio { order: 1; }
+
+@media (min-width: 1024px) {
   .hoje__grade {
-    grid-template-columns: minmax(0, 1.7fr) minmax(18rem, 1fr);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
     align-items: start;
-    gap: var(--space-lg);
+    gap: 1.75rem;
   }
+
+  .hoje__principal,
+  .hoje__lateral {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .hoje__principal { gap: 1.5rem; }
+  .hoje__lateral { gap: 1rem; }
+  .hoje__grade .trilha { margin-block-start: 0; }
 }
 
 /* ------------------------------------------------------------- paginador -- */
@@ -71,7 +107,7 @@
   color: var(--color-ink);
   text-decoration: none;
   border: 1px solid var(--color-rule);
-  border-radius: var(--radius-sm);
+  border-radius: var(--raio-item);
   transition:
     background-color var(--duration-fast) var(--ease-out-expo),
     border-color var(--duration-fast) var(--ease-out-expo);

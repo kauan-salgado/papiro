@@ -4,6 +4,7 @@ import {
   cardDaVez,
   hojeComStatus,
   minutosPlanejados,
+  percentualDoDia,
   montarSemana,
   planoComStatus,
   proximoStatus,
@@ -94,4 +95,20 @@ test('ordenarCards segue periodo e depois ordem, como a API', () => {
     },
   ]);
   expect(ordenados[0]?.cards.map((c) => c.id)).toEqual([3, 2, 1]);
+});
+
+describe('percentualDoDia', () => {
+  test('feito vale um, parcial vale meio, pendente nao vale', () => {
+    const cards = [card({ id: 1, status: 'feito' }), card({ id: 2, status: 'parcial' }), card({ id: 3 }), card({ id: 4 })];
+
+    expect(percentualDoDia(cards)).toBe(38);
+  });
+
+  test('dia sem card e 0%, e nao divisao por zero', () => {
+    expect(percentualDoDia([])).toBe(0);
+  });
+
+  test('tudo feito fecha em 100%', () => {
+    expect(percentualDoDia([card({ status: 'feito' })])).toBe(100);
+  });
 });

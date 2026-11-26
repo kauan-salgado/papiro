@@ -16,6 +16,10 @@ function situacao(urgencia: Urgencia, dias: number): string {
   return `vence ${formatarDistancia(dias)}`;
 }
 
+/**
+ * Um prazo: o ponto de urgencia e a propria caixa de marcar (toque = feito),
+ * com o tipo e a data embaixo.
+ */
 export function PrazoLinha({ prazo, hoje, somenteLeitura, aoMarcar }: Props) {
   const urgencia = urgenciaDoPrazo(prazo, hoje);
   const dias = diasEntre(hoje, prazo.data);
@@ -25,7 +29,7 @@ export function PrazoLinha({ prazo, hoje, somenteLeitura, aoMarcar }: Props) {
     <li className="prazo" data-urgencia={urgencia}>
       <input
         id={idCampo}
-        className="prazo__caixa"
+        className="prazo__ponto"
         type="checkbox"
         checked={prazo.feito}
         disabled={somenteLeitura}

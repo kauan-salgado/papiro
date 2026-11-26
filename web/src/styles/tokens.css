@@ -1,129 +1,141 @@
 /* ---------------------------------------------------------------------------
-   Papiro — design tokens
-   Direcao visual: editorial impresso. Papel quente, tinta escura, um unico
-   acento de carimbo (terracota). O tema escuro e o mesmo papel, a noite:
-   segue o sistema, e o botao do cabecalho fixa a escolha em data-theme.
+   Papiro — design tokens, direcao "Ponto"
+   Fundo quente cor de papel, um unico coral como cor de acao, e progresso
+   desenhado com aneis e pontos. Contorno de 1px em vez de sombra: so o card
+   principal ("Proximo") leva a sombra difusa coral.
+
+   Referencia: design/ponto/. Nao invente cor fora desta tabela — todas as
+   combinacoes de texto daqui passam 4.5:1.
    --------------------------------------------------------------------------- */
 :root {
-  /* Superficies e tinta */
-  --color-paper: oklch(97.5% 0.012 85);
-  --color-paper-raised: oklch(99.2% 0.006 85);
-  --color-paper-sunken: oklch(94.5% 0.016 85);
-  --color-ink: oklch(24% 0.02 60);
-  --color-ink-soft: oklch(48% 0.015 60);
-  /* 54%, e nao 64%: abaixo disso o texto de 12,5px nao alcanca 4.5:1 sobre o papel. */
-  --color-ink-faint: oklch(54% 0.012 60);
-  --color-rule: oklch(88% 0.015 80);
-
-  /* Acento e cores semanticas (desempenho) */
-  --color-accent: oklch(52% 0.15 32);
-  --color-accent-ink: oklch(98% 0.01 85);
-  --color-accent-wash: oklch(93% 0.04 40);
-  /* Escurecidas ate passarem em 4.5:1 sobre papel e sobre cartao: os selos de
-     percentual sao texto de 12,5px, nao decoracao. */
-  --color-positive: oklch(50% 0.12 145);
-  --color-attention: oklch(55% 0.13 70);
-  --color-negative: oklch(52% 0.18 25);
-  --color-accent-strong: oklch(45% 0.15 32);
-  --color-negative-wash: oklch(95% 0.03 25);
-  --color-ink-strong: oklch(18% 0.02 60);
-  --color-no-data: oklch(84% 0.01 60);
-  --texture-a: oklch(92% 0.03 80 / 0.55);
-  --texture-b: oklch(95% 0.02 45 / 0.6);
-  --shadow-tint: oklch(24% 0.02 60);
+  --fundo: #FBF8F4;
+  --superficie: #FFFFFF;
+  --superficie-elev: #FFFFFF;
+  --texto: #1B1714;
+  --texto-suave: #5C554D;
+  --linha: #ECE4DA;
+  --acento: #C9431D;
+  --acento-forte: #962F12;
+  --positivo: #1F7547;
+  --atencao: #8E5A00;
+  --negativo: #B8233A;
+  --sem-dado: #6A635B;
+  --sobre-acento: #FFFFFF;
+  --sombra-elev: 0 18px 40px -18px rgba(201, 67, 29, 0.45);
   color-scheme: light;
 
-  /* Tipografia: duas familias, papeis distintos */
-  --font-display: 'Spectral', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  /* Uma familia so. Os dois nomes continuam existindo para os estilos antigos. */
+  --font-display: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
 
-  --text-caption: 0.78rem;
-  --text-small: 0.875rem;
-  --text-base: clamp(0.95rem, 0.92rem + 0.15vw, 1.0625rem);
-  --text-lead: clamp(1.05rem, 1rem + 0.4vw, 1.25rem);
-  --text-title: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
-  --text-display: clamp(2.25rem, 1.4rem + 3.4vw, 4rem);
+  --text-rotulo: 0.75rem; /* 12px */
+  --text-contexto: 0.8125rem; /* 13px, o rotulo coral acima do titulo */
+  --text-caption: 0.75rem;
+  --text-small: 0.84375rem; /* 13.5px */
+  --text-base: 0.9375rem; /* 15px */
+  --text-lead: 1.0625rem; /* 17px */
+  --text-card: 1.25rem; /* 20px */
+  --text-numero: 1.75rem; /* 28px */
+  --text-title: 2rem; /* 32px; 40px no desktop */
+  --text-display: 2rem;
 
   --leading-tight: 1.15;
-  --leading-normal: 1.55;
-  --tracking-wide: 0.08em;
+  --leading-normal: 1.5;
+  --tracking-wide: 0.02em;
+  --tracking-titulo: -0.025em;
 
-  /* Ritmo espacial */
+  /* Base 8px */
   --space-2xs: 0.25rem;
   --space-xs: 0.5rem;
   --space-sm: 0.75rem;
-  --space-md: 1.25rem;
-  --space-lg: 2rem;
-  --space-xl: 3.25rem;
-  --space-section: clamp(2.5rem, 2rem + 3vw, 5.5rem);
+  --space-md: 1.25rem; /* 20px: o padding de tela */
+  --space-lg: 1.75rem;
+  --space-xl: 3rem;
+  --space-section: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  --entre-cards: 1rem;
 
   --measure: 68ch;
-  --radius-sm: 3px;
-  --radius-md: 6px;
+  --raio-item: 16px;
+  --raio-card: 24px;
+  --radius-sm: 10px;
+  --radius-md: var(--raio-item);
 
-  /* Profundidade discreta, como papel sobre papel */
-  --shadow-raised: 0 1px 2px oklch(from var(--shadow-tint) l c h / 0.06), 0 6px 18px oklch(from var(--shadow-tint) l c h / 0.05);
-  --shadow-lifted: 0 2px 4px oklch(from var(--shadow-tint) l c h / 0.08), 0 14px 34px oklch(from var(--shadow-tint) l c h / 0.08);
-
-  /* Movimento */
-  --duration-fast: 140ms;
-  --duration-normal: 260ms;
+  --duration-fast: 120ms;
+  --duration-normal: 240ms;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* -------------------------------------------------------------------------
+     Nomes antigos, apontando para a paleta nova. Edital, Importar e Entrar
+     ainda falam esta lingua; quando forem redesenhadas, somem daqui.
+     ------------------------------------------------------------------------- */
+  --color-paper: var(--fundo);
+  --color-paper-raised: var(--superficie);
+  --color-paper-sunken: color-mix(in srgb, var(--linha) 45%, var(--fundo));
+  --color-ink: var(--texto);
+  --color-ink-strong: var(--texto);
+  --color-ink-soft: var(--texto-suave);
+  --color-ink-faint: var(--sem-dado);
+  --color-rule: var(--linha);
+  --color-accent: var(--acento);
+  --color-accent-strong: var(--acento-forte);
+  --color-accent-ink: var(--sobre-acento);
+  --color-accent-wash: color-mix(in srgb, var(--acento) 12%, var(--superficie));
+  --color-positive: var(--positivo);
+  --color-attention: var(--atencao);
+  --color-negative: var(--negativo);
+  --color-negative-wash: color-mix(in srgb, var(--negativo) 10%, var(--superficie));
+  --color-no-data: color-mix(in srgb, var(--sem-dado) 35%, var(--superficie));
+  --texture-a: transparent;
+  --texture-b: transparent;
+  --shadow-tint: var(--texto);
+  --shadow-raised: none;
+  --shadow-lifted: none;
 }
 
-/* Papel a noite. O bloco aparece duas vezes de proposito: uma para quem
-   segue o sistema, outra para quem fixou a escolha no botao. */
+@media (min-width: 1024px) {
+  :root {
+    --text-title: 2.5rem;
+    --text-display: 2.5rem;
+  }
+}
+
+/* O bloco escuro aparece duas vezes de proposito: uma para quem segue o
+   sistema, outra para quem fixou a escolha no botao do cabecalho. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-paper: oklch(19% 0.012 70);
-    --color-paper-raised: oklch(23.5% 0.013 70);
-    --color-paper-sunken: oklch(15.5% 0.01 70);
-    --color-ink: oklch(92% 0.014 85);
-    --color-ink-soft: oklch(76% 0.014 80);
-    --color-ink-faint: oklch(66% 0.012 80);
-    --color-rule: oklch(33% 0.014 70);
-    --color-accent: oklch(72% 0.13 38);
-    --color-accent-ink: oklch(17% 0.02 60);
-    --color-accent-wash: oklch(30% 0.05 38);
-    --color-positive: oklch(74% 0.13 145);
-    --color-attention: oklch(78% 0.13 78);
-    --color-negative: oklch(71% 0.16 25);
-    --color-accent-strong: oklch(78% 0.12 38);
-    --color-negative-wash: oklch(27% 0.05 25);
-    --color-ink-strong: oklch(98% 0.01 85);
-    --color-no-data: oklch(40% 0.01 60);
-    --texture-a: oklch(26% 0.03 80 / 0.45);
-    --texture-b: oklch(24% 0.03 45 / 0.4);
-    --shadow-tint: oklch(0% 0 0);
-    --shadow-raised: 0 1px 2px oklch(0% 0 0 / 0.35), 0 6px 18px oklch(0% 0 0 / 0.28);
-    --shadow-lifted: 0 2px 4px oklch(0% 0 0 / 0.4), 0 14px 34px oklch(0% 0 0 / 0.36);
+    --fundo: #151311;
+    --superficie: #1D1A17;
+    --superficie-elev: #26221E;
+    --texto: #F5EFE8;
+    --texto-suave: #B5ACA2;
+    --linha: #36302A;
+    --acento: #FF8A63;
+    --acento-forte: #FFB89E;
+    --positivo: #5FD394;
+    --atencao: #F7C15A;
+    --negativo: #FF8C9C;
+    --sem-dado: #978E85;
+    --sobre-acento: #1B1714;
+    --sombra-elev: 0 18px 40px -18px rgba(255, 138, 99, 0.35);
     color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --color-paper: oklch(19% 0.012 70);
-  --color-paper-raised: oklch(23.5% 0.013 70);
-  --color-paper-sunken: oklch(15.5% 0.01 70);
-  --color-ink: oklch(92% 0.014 85);
-  --color-ink-soft: oklch(76% 0.014 80);
-  --color-ink-faint: oklch(66% 0.012 80);
-  --color-rule: oklch(33% 0.014 70);
-  --color-accent: oklch(72% 0.13 38);
-  --color-accent-ink: oklch(17% 0.02 60);
-  --color-accent-wash: oklch(30% 0.05 38);
-  --color-positive: oklch(74% 0.13 145);
-  --color-attention: oklch(78% 0.13 78);
-  --color-negative: oklch(71% 0.16 25);
-  --color-accent-strong: oklch(78% 0.12 38);
-  --color-negative-wash: oklch(27% 0.05 25);
-  --color-ink-strong: oklch(98% 0.01 85);
-  --color-no-data: oklch(40% 0.01 60);
-  --texture-a: oklch(26% 0.03 80 / 0.45);
-  --texture-b: oklch(24% 0.03 45 / 0.4);
-  --shadow-tint: oklch(0% 0 0);
-  --shadow-raised: 0 1px 2px oklch(0% 0 0 / 0.35), 0 6px 18px oklch(0% 0 0 / 0.28);
-  --shadow-lifted: 0 2px 4px oklch(0% 0 0 / 0.4), 0 14px 34px oklch(0% 0 0 / 0.36);
+  --fundo: #151311;
+  --superficie: #1D1A17;
+  --superficie-elev: #26221E;
+  --texto: #F5EFE8;
+  --texto-suave: #B5ACA2;
+  --linha: #36302A;
+  --acento: #FF8A63;
+  --acento-forte: #FFB89E;
+  --positivo: #5FD394;
+  --atencao: #F7C15A;
+  --negativo: #FF8C9C;
+  --sem-dado: #978E85;
+  --sobre-acento: #1B1714;
+  --sombra-elev: 0 18px 40px -18px rgba(255, 138, 99, 0.35);
   color-scheme: dark;
 }

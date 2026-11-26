@@ -1,199 +1,290 @@
 /* --------------------------------------------------------------------------
-   Cards do plano e botao de status. Mobile primeiro: alvo de toque >= 44px,
-   status sempre a direita do titulo, nada que dependa de hover.
+   Plano do dia: o card "Proximo", a trilha de passos e o botao de status.
    -------------------------------------------------------------------------- */
 
-.cards-plano {
+/* ---------------------------------------------------------------- proximo -- */
+
+.proximo {
   display: grid;
-  gap: var(--space-sm);
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'anel texto'
+    'detalhe detalhe'
+    'botao botao';
+  align-items: center;
+  gap: var(--space-sm) 1rem;
+  padding: var(--space-md);
+  background-color: var(--superficie-elev);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-card);
+  /* O unico card com sombra da tela. */
+  box-shadow: var(--sombra-elev);
+}
+
+.proximo > .anel { grid-area: anel; }
+.proximo__texto { grid-area: texto; min-inline-size: 0; }
+.proximo__detalhe { grid-area: detalhe; }
+.proximo__botao { grid-area: botao; }
+
+.proximo__contexto {
+  margin: 0;
+  font-size: var(--text-rotulo);
+  font-weight: 700;
+  color: var(--acento);
+}
+
+.proximo__titulo {
+  margin-block-start: 4px;
+  font-size: var(--text-card);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.proximo__detalhe {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 1.45;
+  color: var(--texto-suave);
+}
+
+@media (min-width: 1024px) {
+  .proximo {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'anel texto botao'
+      'anel detalhe botao';
+    gap: 6px 1.5rem;
+    padding: 1.625rem;
+  }
+
+  .proximo__texto { align-self: end; }
+  .proximo__detalhe { align-self: start; font-size: 0.875rem; }
+  .proximo__contexto { font-size: var(--text-contexto); }
+  .proximo__titulo { font-size: 1.625rem; line-height: 1.15; }
+
+  .proximo__botao {
+    padding-inline: 1.5rem;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+}
+
+/* ----------------------------------------------------------------- trilha -- */
+
+.trilha__cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-sm);
+  margin-block-end: var(--space-xs);
+}
+
+.trilha__titulo {
+  font-size: var(--text-lead);
+}
+
+.trilha__resumo {
+  margin: 0;
+  font-size: var(--text-rotulo);
+  color: var(--texto-suave);
+}
+
+/* No celular a trilha e uma linha so, de cima a baixo; o nome do periodo ja
+   esta em cada passo, entao o titulo da coluna some. */
+.trilha__periodos {
+  position: relative;
+}
+
+.trilha__periodos::before {
+  content: '';
+  position: absolute;
+  inset-block: 26px;
+  inset-inline-start: 15px;
+  inline-size: 2px;
+  background-color: var(--linha);
+}
+
+.trilha__periodo-nome {
+  display: none;
+}
+
+.trilha__lista {
+  position: relative;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.card-plano {
+.passo {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'meta status'
-    'titulo status'
-    'detalhe status'
-    'link status';
-  column-gap: var(--space-sm);
-  align-items: start;
-  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md);
-  background-color: var(--color-paper-raised);
-  border: 1px solid var(--color-rule);
-  border-inline-start: 3px solid var(--color-rule);
-  border-radius: var(--radius-md);
-  animation: surgir var(--duration-normal) var(--ease-out-expo) both;
-  transition: border-color var(--duration-fast) var(--ease-out-expo);
-}
-
-.card-plano:nth-child(2) { animation-delay: 40ms; }
-.card-plano:nth-child(3) { animation-delay: 80ms; }
-.card-plano:nth-child(n + 4) { animation-delay: 120ms; }
-
-.card-plano[data-da-vez] {
-  padding-block: var(--space-md);
-  border-color: var(--color-rule);
-  border-inline-start-color: var(--color-accent);
-  box-shadow: var(--shadow-raised);
-}
-
-.card-plano[data-status='parcial'] {
-  border-inline-start-color: var(--color-attention);
-}
-
-.card-plano[data-status='feito'] {
-  background-color: transparent;
-  border-inline-start-color: var(--color-positive);
-  border-style: solid dashed dashed solid;
-}
-
-.card-plano__meta {
-  grid-area: meta;
-  display: flex;
-  flex-wrap: wrap;
+  grid-template-columns: 32px minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-2xs) var(--space-xs);
+  gap: 14px;
+  padding-block: 9px;
+}
+
+.passo__cartao {
+  min-inline-size: 0;
+  padding: 12px 14px;
+  background-color: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-item);
+}
+
+.passo[data-da-vez] .passo__cartao {
+  border-color: var(--acento);
+}
+
+.passo__meta {
   margin: 0;
-  font-size: var(--text-caption);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--color-ink-soft);
+  font-size: var(--text-rotulo);
+  color: var(--texto-suave);
 }
 
-.card-plano__minutos {
-  font-family: var(--font-mono);
+.passo__titulo {
+  margin-block-start: 2px;
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: 1.25;
   letter-spacing: 0;
-  text-transform: none;
-  font-variant-numeric: tabular-nums;
-}
-
-.card-plano__agora {
-  padding: 0.05rem 0.4rem;
-  font-weight: 600;
-  color: var(--color-accent-ink);
-  background-color: var(--color-accent);
-  border-radius: 2px;
-}
-
-.card-plano__titulo {
-  grid-area: titulo;
-  margin-block-start: var(--space-2xs);
-  font-size: var(--text-lead);
-  letter-spacing: -0.01em;
-  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
-.card-plano[data-da-vez] .card-plano__titulo {
-  font-size: var(--text-title);
+.passo[data-status='feito'] .passo__titulo {
+  color: var(--texto-suave);
+  text-decoration: line-through;
 }
 
-.card-plano[data-status='feito'] .card-plano__titulo {
-  color: var(--color-ink-soft);
+.passo__detalhe {
+  margin: 4px 0 0;
+  font-size: var(--text-rotulo);
+  line-height: 1.4;
+  color: var(--texto-suave);
 }
 
-.card-plano__detalhe {
-  grid-area: detalhe;
-  margin: var(--space-2xs) 0 0;
-  max-inline-size: var(--measure);
-  font-size: var(--text-small);
-  color: var(--color-ink-soft);
-  overflow-wrap: anywhere;
+.passo__link {
+  display: inline-block;
+  margin-block-start: 6px;
+  font-size: var(--text-rotulo);
+  font-weight: 700;
 }
 
-.card-plano__link {
-  grid-area: link;
-  justify-self: start;
-  margin-block-start: var(--space-xs);
-  font-size: var(--text-small);
-  font-weight: 600;
+@media (min-width: 1024px) {
+  .trilha__periodos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 1rem;
+  }
+
+  .trilha__periodos::before {
+    content: none;
+  }
+
+  .trilha__periodo-nome {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 0 10px;
+    font-size: var(--text-base);
+    font-weight: 800;
+  }
+
+  .trilha__periodo-nome span + span {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--texto-suave);
+  }
+
+  .trilha__lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* No desktop o botao entra no cartao: o passo inteiro vira a caixa. */
+  .passo {
+    align-items: start;
+    gap: 12px;
+    padding: 14px;
+    background-color: var(--superficie);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-item);
+  }
+
+  .passo[data-da-vez] {
+    border-color: var(--acento);
+  }
+
+  .passo__cartao,
+  .passo[data-da-vez] .passo__cartao {
+    padding: 0;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+  }
 }
 
-.card-plano__status {
-  grid-area: status;
-  align-self: center;
-}
-
-/* ------------------------------------------------------------------ status -- */
+/* ----------------------------------------------------------------- status -- */
 
 .status {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-  min-inline-size: 4.25rem;
-  min-block-size: 3.5rem;
-  padding: var(--space-xs);
-  font-family: var(--font-body);
-  font-size: var(--text-caption);
-  font-weight: 600;
-  color: var(--color-ink-soft);
-  background: none;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--texto-suave);
+  background-color: var(--superficie);
+  border: 2px solid var(--texto-suave);
+  border-radius: 50%;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    transform var(--duration-fast) var(--ease-out-expo),
-    background-color var(--duration-fast) var(--ease-out-expo),
-    border-color var(--duration-fast) var(--ease-out-expo);
+  transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+/* O circulo tem 32px; a area de toque, 44. */
+.status::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.status[data-status='parcial'] {
+  color: var(--sobre-acento);
+  background-color: var(--atencao);
+  border-color: var(--atencao);
+}
+
+.status[data-status='feito'] {
+  color: var(--sobre-acento);
+  background-color: var(--positivo);
+  border-color: var(--positivo);
 }
 
 .status:hover:not(:disabled) {
-  background-color: var(--color-paper-sunken);
-  border-color: var(--color-rule);
+  transform: scale(1.08);
 }
 
 .status:active:not(:disabled) {
   transform: scale(0.94);
 }
 
+.status:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
 .status:disabled {
   cursor: default;
 }
 
-.status__marca {
-  position: relative;
-  display: block;
-  inline-size: 1.6rem;
-  block-size: 1.6rem;
-  border: 2px solid var(--color-ink-faint);
-  border-radius: 50%;
-  transition: transform var(--duration-normal) var(--ease-out-expo);
-}
-
-.status[data-status='parcial'] { color: var(--color-attention); }
-.status[data-status='parcial'] .status__marca {
-  border-color: var(--color-attention);
-  background: linear-gradient(90deg, var(--color-attention) 50%, transparent 50%);
-}
-
-.status[data-status='feito'] { color: var(--color-positive); }
-.status[data-status='feito'] .status__marca {
-  border-color: var(--color-positive);
-  background-color: var(--color-positive);
-  transform: scale(1.06);
-}
-
-/* Check desenhado com duas bordas: sem icone, sem fonte extra. */
-.status[data-status='feito'] .status__marca::after {
-  content: '';
-  position: absolute;
-  inset-block-start: 0.28rem;
-  inset-inline-start: 0.48rem;
-  inline-size: 0.38rem;
-  block-size: 0.7rem;
-  border: solid var(--color-accent-ink);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-
-/* ------------------------------------------------------------- aviso erro -- */
+/* ------------------------------------------------------------------ aviso -- */
 
 .aviso-erro {
   display: flex;
@@ -202,23 +293,14 @@
   justify-content: space-between;
   gap: var(--space-xs);
   margin-block: var(--space-md);
-  padding: var(--space-xs) var(--space-sm);
-  color: var(--color-ink);
-  background-color: var(--color-accent-wash);
-  border: 1px solid var(--color-negative);
-  border-inline-start-width: 3px;
-  border-radius: var(--radius-sm);
-  animation: surgir var(--duration-normal) var(--ease-out-expo) both;
+  padding: var(--space-sm) 1rem;
+  color: var(--texto);
+  background-color: var(--superficie);
+  border: 1px solid var(--negativo);
+  border-radius: var(--raio-item);
 }
 
 .aviso-erro__texto {
   margin: 0;
   font-size: var(--text-small);
-}
-
-@keyframes surgir {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
 }

@@ -12,15 +12,12 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--color-paper);
-  /* Textura sutil de papel: duas camadas de gradiente, sem custo de imagem. */
-  background-image:
-    radial-gradient(circle at 12% 8%, var(--texture-a), transparent 45%),
-    radial-gradient(circle at 88% 0%, var(--texture-b), transparent 40%);
-  color: var(--color-ink);
+  background-color: var(--fundo);
+  color: var(--texto);
   font-family: var(--font-body);
   font-size: var(--text-base);
   line-height: var(--leading-normal);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -29,17 +26,26 @@ h2,
 h3 {
   font-family: var(--font-display);
   line-height: var(--leading-tight);
-  font-weight: 600;
+  font-weight: 800;
+  letter-spacing: -0.015em;
   margin: 0;
 }
 
+h1 {
+  letter-spacing: var(--tracking-titulo);
+}
+
 a {
-  color: var(--color-accent);
+  color: var(--acento);
   text-underline-offset: 3px;
 }
 
+button {
+  font: inherit;
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 3px solid var(--acento);
   outline-offset: 3px;
   border-radius: var(--radius-sm);
 }

@@ -1,0 +1,105 @@
+/* --------------------------------------------------------------------------
+   Pecas da direcao "Ponto": anel de progresso, ponto de urgencia e o botao
+   principal. Geometria simples, uma cor por significado.
+   -------------------------------------------------------------------------- */
+
+.anel {
+  --anel-tamanho: 56px;
+  --anel-cor: var(--acento);
+  --anel-miolo: var(--superficie);
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--anel-tamanho);
+  block-size: var(--anel-tamanho);
+  border-radius: 50%;
+  background: conic-gradient(var(--anel-cor) var(--anel-pct, 0%), var(--linha) 0);
+}
+
+.anel[data-tamanho='64'] { --anel-tamanho: 64px; }
+.anel[data-tamanho='88'], .anel[data-tamanho='proximo'] { --anel-tamanho: 88px; }
+.anel[data-tamanho='96'] { --anel-tamanho: 96px; }
+.anel[data-tamanho='120'] { --anel-tamanho: 120px; }
+
+@media (min-width: 1024px) {
+  .anel[data-tamanho='proximo'] { --anel-tamanho: 120px; }
+}
+
+.anel[data-cor='positivo'] { --anel-cor: var(--positivo); }
+.anel[data-cor='atencao'] { --anel-cor: var(--atencao); }
+.anel[data-cor='negativo'] { --anel-cor: var(--negativo); }
+.anel[data-cor='sem-dado'] { --anel-cor: var(--sem-dado); }
+.anel[data-elevado] { --anel-miolo: var(--superficie-elev); }
+
+.anel__miolo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  inline-size: calc(var(--anel-tamanho) * 0.78);
+  block-size: calc(var(--anel-tamanho) * 0.78);
+  border-radius: 50%;
+  background-color: var(--anel-miolo);
+  font-size: calc(var(--anel-tamanho) * 0.225);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--texto);
+}
+
+.anel__legenda {
+  margin-block-start: 2px;
+  font-size: max(10px, calc(var(--anel-tamanho) * 0.105));
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+.ponto {
+  display: inline-block;
+  flex: none;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+  background-color: var(--acento);
+}
+
+.ponto[data-grande] {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+.ponto[data-urgencia='vencido'] { background-color: var(--negativo); }
+.ponto[data-urgencia='urgente'] { background-color: var(--atencao); }
+.ponto[data-urgencia='feito'] { background-color: var(--positivo); }
+.ponto[data-urgencia='sem-dado'] { background-color: var(--sem-dado); }
+
+.botao-principal {
+  min-block-size: 52px;
+  padding: 0 var(--space-md);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--sobre-acento);
+  background-color: var(--acento);
+  border: 0;
+  border-radius: var(--raio-item);
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.botao-principal:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.botao-principal:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.botao-principal:focus-visible {
+  outline: 3px solid var(--acento-forte);
+  outline-offset: 3px;
+  border-radius: var(--raio-item);
+}
+
+.botao-principal:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}

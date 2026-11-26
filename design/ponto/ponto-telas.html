@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap" rel="stylesheet">
+<script src="papiro-data.js"></script>
+<style>@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}} button{font:inherit;cursor:pointer} a{color:inherit}</style>
+</helmet>
+<div style="{{ rootStyle }}">
+
+<sc-if value="{{ isHoje }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex; flex-direction:column; min-height:812px; background:var(--fundo); font-variant-numeric:tabular-nums;">
+  <header style="padding:20px 20px 0; display:flex; justify-content:space-between; align-items:center;">
+    <span style="display:flex; align-items:center; gap:8px; font-size:17px; font-weight:800;"><span aria-hidden="true" style="width:14px; height:14px; border-radius:50%; background:var(--acento);"></span>papiro</span>
+    <span style="font-size:13px; font-weight:600; color:var(--texto-suave);">{{ now }}</span>
+  </header>
+  <section style="padding:24px 20px 0;">
+    <p style="margin:0; font-size:13px; font-weight:700; color:var(--acento);">{{ weekday }} · {{ dateShort }}</p>
+    <h1 style="margin:6px 0 0; font-size:32px; font-weight:800; line-height:1.1; letter-spacing:-.025em;">Um passo de cada vez.</h1>
+  </section>
+
+  <article style="margin:22px 20px 0; padding:20px; border-radius:24px; background:var(--superficie-elev); border:1px solid var(--linha); box-shadow:var(--sombra-elev); display:flex; flex-direction:column; gap:16px;">
+    <div style="display:grid; grid-template-columns:88px minmax(0,1fr); gap:16px; align-items:center;">
+      <div role="img" aria-label="Plano do dia concluído" style="width:88px; height:88px; border-radius:50%; background:conic-gradient(var(--acento) {{ planW }}, var(--linha) 0); display:grid; place-items:center;">
+        <div style="width:70px; height:70px; border-radius:50%; background:var(--superficie-elev); display:flex; flex-direction:column; align-items:center; justify-content:center;"><span style="font-size:20px; font-weight:800; line-height:1;">{{ planPct }}</span><span style="font-size:10px; color:var(--texto-suave);">do dia</span></div>
+      </div>
+      <div style="min-width:0;">
+        <span style="font-size:12px; font-weight:700; color:var(--acento);">Próximo · {{ cur.time }} · {{ cur.dur }}</span>
+        <h2 style="margin:4px 0 0; font-size:20px; font-weight:800; line-height:1.2; letter-spacing:-.015em;">{{ cur.title }}</h2>
+      </div>
+    </div>
+    <p style="margin:0; font-size:13.5px; line-height:1.45; color:var(--texto-suave);">{{ cur.code }} · {{ cur.det }}</p>
+    <button type="button" onClick="{{ cur.toggle }}" aria-label="{{ cur.aria }}" style="min-height:52px; border:0; border-radius:16px; background:var(--acento); color:var(--sobre-acento); font-size:16px; font-weight:800; transition:transform .12s;" style-hover="transform:translateY(-1px)" style-active="transform:scale(.98)" style-focus="outline:3px solid var(--acento-forte); outline-offset:3px">Marcar como {{ cur.next }}</button>
+  </article>
+
+  <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padding:18px 20px 0; text-align:center;">
+    <div><div style="font-size:28px; font-weight:800; color:var(--negativo);">{{ rev }}</div><div style="font-size:12px; color:var(--texto-suave);">revisões vencidas</div></div>
+    <div style="border-left:1px solid var(--linha); border-right:1px solid var(--linha);"><div style="font-size:28px; font-weight:800;">{{ hours }}</div><div style="font-size:12px; color:var(--texto-suave);">de {{ goal }}h na semana</div></div>
+    <div><div style="font-size:28px; font-weight:800; color:var(--acento);">{{ days }}</div><div style="font-size:12px; color:var(--texto-suave);">dias para a prova</div></div>
+  </div>
+
+  <section style="padding:28px 20px 0;">
+    <h3 style="margin:0 0 8px; font-size:17px; font-weight:800;">Trilha de hoje</h3>
+    <div style="position:relative;">
+      <div aria-hidden="true" style="position:absolute; left:15px; top:18px; bottom:18px; width:2px; background:var(--linha);"></div>
+      <sc-for list="{{ cards }}" as="c" hint-placeholder-count="5">
+        <div style="position:relative; display:grid; grid-template-columns:32px minmax(0,1fr); gap:14px; align-items:center; padding:9px 0;">
+          <button type="button" onClick="{{ c.toggle }}" aria-label="{{ c.aria }}" style="width:32px; height:32px; padding:0; display:grid; place-items:center; border-radius:50%; border:2px solid {{ c.color }}; background:{{ c.fillBg }}; color:{{ c.fillFg }}; font-size:13px; font-weight:800;" style-focus="outline:3px solid var(--acento); outline-offset:2px">{{ c.glyph }}</button>
+          <div style="min-width:0; padding:12px 14px; border-radius:16px; background:var(--superficie); border:1px solid {{ c.border }};">
+            <div style="font-size:12px; color:var(--texto-suave);">{{ c.per }} · {{ c.time }} · {{ c.dur }} · {{ c.code }}</div>
+            <div style="font-size:15px; font-weight:700; line-height:1.25; margin-top:2px; color:{{ c.titleColor }}; text-decoration:{{ c.deco }};">{{ c.title }}</div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section style="margin:24px 20px 0; padding:18px; border-radius:24px; background:var(--superficie); border:1px solid var(--linha);">
+    <div style="display:flex; justify-content:space-between; align-items:baseline;"><h3 style="margin:0; font-size:17px; font-weight:800;">Ciclo</h3><span style="font-size:13px; font-weight:700; color:var(--texto-suave);">{{ cyclePct }}</span></div>
+    <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px 8px; margin-top:14px;">
+      <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="6">
+        <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
+          <div role="img" aria-label="{{ b.name }}" style="width:58px; height:58px; border-radius:50%; background:conic-gradient({{ b.color }} {{ b.w }}, var(--linha) 0); display:grid; place-items:center;"><span style="width:44px; height:44px; border-radius:50%; background:var(--superficie); display:grid; place-items:center; font-size:12.5px; font-weight:800;">{{ b.pctTxt }}</span></div>
+          <span style="font-size:12px; font-weight:700;">{{ b.code }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <nav aria-label="Seções" style="position:sticky; bottom:12px; margin:28px 16px 12px; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; padding:5px; background:var(--superficie-elev); border:1px solid var(--linha); border-radius:18px;">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><a href="#" aria-current="{{ t.aria }}" style="min-height:44px; display:grid; place-items:center; text-decoration:none; border-radius:14px; background:{{ t.bg }}; color:{{ t.fg }}; font-size:12px; font-weight:700;" style-focus="outline:3px solid var(--acento); outline-offset:1px">{{ t.short }}</a></sc-for>
+  </nav>
+</div>
+</sc-if>
+
+<sc-if value="{{ isProvas }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex; flex-direction:column; min-height:812px; background:var(--fundo); font-variant-numeric:tabular-nums;">
+  <header style="padding:24px 20px 0;">
+    <p style="margin:0; font-size:13px; font-weight:700; color:var(--acento);">4 concursos</p>
+    <h1 style="margin:6px 0 0; font-size:32px; font-weight:800; letter-spacing:-.025em;">Provas</h1>
+  </header>
+  <div style="padding:18px 20px 0; display:flex; flex-direction:column; gap:14px;">
+    <sc-for list="{{ provas }}" as="p" hint-placeholder-count="4">
+      <article style="padding:18px; border-radius:24px; background:var(--superficie); border:1px solid var(--linha); display:flex; flex-direction:column; gap:14px;">
+        <div style="display:grid; grid-template-columns:64px minmax(0,1fr); gap:14px; align-items:center;">
+          <div style="width:64px; height:64px; border-radius:50%; border:3px solid {{ p.urgColor }}; display:flex; flex-direction:column; align-items:center; justify-content:center;"><span style="font-size:20px; font-weight:800; line-height:1;">{{ p.daysTxt }}</span><span style="font-size:10px; color:var(--texto-suave);">dias</span></div>
+          <div style="min-width:0;"><div style="font-size:17px; font-weight:800; line-height:1.2;">{{ p.name }}</div><div style="font-size:13px; color:var(--texto-suave);">{{ p.role }}</div><div style="font-size:12px; color:var(--texto-suave); margin-top:3px;">{{ p.date }} · {{ p.banca }}</div></div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px;">
+          <sc-for list="{{ p.dl }}" as="d" hint-placeholder-count="4">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:5px; text-align:center;">
+              <span aria-hidden="true" style="width:14px; height:14px; border-radius:50%; background:{{ d.color }};"></span>
+              <span style="font-size:12px; font-weight:700;">{{ d.k }}</span>
+              <span style="font-size:10.5px; line-height:1.25; color:var(--texto-suave);">{{ d.label }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <span style="font-size:12.5px; color:var(--texto-suave);">{{ p.alert }}</span>
+      </article>
+    </sc-for>
+  </div>
+  <nav aria-label="Seções" style="position:sticky; bottom:12px; margin:28px 16px 12px; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; padding:5px; background:var(--superficie-elev); border:1px solid var(--linha); border-radius:18px;">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><a href="#" aria-current="{{ t.aria }}" style="min-height:44px; display:grid; place-items:center; text-decoration:none; border-radius:14px; background:{{ t.bg }}; color:{{ t.fg }}; font-size:12px; font-weight:700;">{{ t.short }}</a></sc-for>
+  </nav>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPerf }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex; flex-direction:column; min-height:812px; background:var(--fundo); font-variant-numeric:tabular-nums;">
+  <header style="padding:24px 20px 0;">
+    <p style="margin:0; font-size:13px; font-weight:700; color:var(--acento);">Últimos 30 dias</p>
+    <h1 style="margin:6px 0 0; font-size:32px; font-weight:800; letter-spacing:-.025em;">Desempenho</h1>
+  </header>
+  <div style="margin:18px 20px 0; padding:20px; border-radius:24px; background:var(--superficie-elev); border:1px solid var(--linha); box-shadow:var(--sombra-elev); display:grid; grid-template-columns:96px minmax(0,1fr); gap:18px; align-items:center;">
+    <div role="img" aria-label="Acerto geral" style="width:96px; height:96px; border-radius:50%; background:conic-gradient(var(--acento) 71%, var(--linha) 0); display:grid; place-items:center;"><span style="width:76px; height:76px; border-radius:50%; background:var(--superficie-elev); display:grid; place-items:center; font-size:22px; font-weight:800;">{{ totals.acc }}</span></div>
+    <div style="display:flex; flex-direction:column; gap:8px;"><div><span style="font-size:22px; font-weight:800;">{{ totals.q }}</span> <span style="font-size:13px; color:var(--texto-suave);">questões</span></div><div><span style="font-size:22px; font-weight:800;">{{ totals.h }}</span> <span style="font-size:13px; color:var(--texto-suave);">estudadas</span></div></div>
+  </div>
+  <section style="margin:16px 20px 0; padding:18px; border-radius:24px; background:var(--superficie); border:1px solid var(--linha);">
+    <div style="display:flex; justify-content:space-between; align-items:baseline;"><h3 style="margin:0; font-size:17px; font-weight:800;">Horas por semana</h3><span style="font-size:12px; color:var(--texto-suave);">meta 28h</span></div>
+    <div style="position:relative; height:120px; margin-top:16px; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:10px; align-items:end;">
+      <div aria-hidden="true" style="position:absolute; left:0; right:0; bottom:{{ metaPos }}; border-top:2px dotted var(--texto-suave);"></div>
+      <sc-for list="{{ weeks }}" as="w" hint-placeholder-count="8"><div style="height:{{ w.hgt }}; border-radius:999px; background:{{ w.color }};"></div></sc-for>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:10px; margin-top:6px; font-size:11px; font-weight:600; text-align:center; color:var(--texto-suave);"><sc-for list="{{ weeks }}" as="w" hint-placeholder-count="8"><span>{{ w.hTxt }}</span></sc-for></div>
+  </section>
+  <section style="margin:16px 20px 0; padding:18px; border-radius:24px; background:var(--superficie); border:1px solid var(--linha);">
+    <h3 style="margin:0; font-size:17px; font-weight:800;">Por disciplina</h3>
+    <div style="display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px 6px; margin-top:14px;">
+      <sc-for list="{{ discs }}" as="d" hint-placeholder-count="7">
+        <div style="display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center;">
+          <div role="img" aria-label="{{ d.name }}" style="width:56px; height:56px; border-radius:50%; background:conic-gradient({{ d.color }} {{ d.w }}, var(--linha) 0); display:grid; place-items:center;"><span style="width:42px; height:42px; border-radius:50%; background:var(--superficie); display:grid; place-items:center; font-size:12px; font-weight:800;">{{ d.pTxt }}</span></div>
+          <span style="font-size:12px; font-weight:700;">{{ d.code }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+  <section style="margin:16px 20px 0; padding:18px; border-radius:24px; background:var(--superficie); border:1px solid var(--linha); display:flex; flex-direction:column; gap:10px;">
+    <h3 style="margin:0; font-size:17px; font-weight:800;">Pontos fracos</h3>
+    <sc-for list="{{ topics }}" as="t" hint-placeholder-count="5">
+      <div style="display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center;">
+        <div style="min-width:0;"><div style="font-size:14px; font-weight:700;">{{ t.t }}</div><div style="font-size:12px; color:var(--texto-suave);">{{ t.d }} · {{ t.q }} questões</div></div>
+        <span style="font-size:16px; font-weight:800; color:var(--negativo);">{{ t.pTxt }}</span>
+      </div>
+    </sc-for>
+  </section>
+  <nav aria-label="Seções" style="position:sticky; bottom:12px; margin:28px 16px 12px; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; padding:5px; background:var(--superficie-elev); border:1px solid var(--linha); border-radius:18px;">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><a href="#" aria-current="{{ t.aria }}" style="min-height:44px; display:grid; place-items:center; text-decoration:none; border-radius:14px; background:{{ t.bg }}; color:{{ t.fg }}; font-size:12px; font-weight:700;">{{ t.short }}</a></sc-for>
+  </nav>
+</div>
+</sc-if>
+
+<sc-if value="{{ isHojeD }}" hint-placeholder-val="{{ false }}">
+<div style="min-height:900px; background:var(--fundo); font-variant-numeric:tabular-nums;">
+  <nav aria-label="Seções" style="display:flex; align-items:center; gap:4px; padding:16px 40px;">
+    <span style="display:flex; align-items:center; gap:8px; font-size:19px; font-weight:800; margin-right:28px;"><span aria-hidden="true" style="width:16px; height:16px; border-radius:50%; background:var(--acento);"></span>papiro</span>
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><a href="#" aria-current="{{ t.aria }}" style="padding:9px 16px; text-decoration:none; border-radius:12px; background:{{ t.bg }}; color:{{ t.fg }}; font-size:14px; font-weight:700;" style-focus="outline:3px solid var(--acento); outline-offset:2px">{{ t.label }}</a></sc-for>
+    <span style="margin-left:auto; font-size:13px; font-weight:600; color:var(--texto-suave);">{{ date }} · {{ now }}</span>
+  </nav>
+  <main style="max-width:1140px; margin:0 auto; padding:20px 40px 40px; display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:28px; align-items:start;">
+    <div style="display:flex; flex-direction:column; gap:24px; min-width:0;">
+      <h1 style="margin:0; font-size:40px; font-weight:800; letter-spacing:-.03em;">Um passo de cada vez.</h1>
+      <article style="padding:26px; border-radius:24px; background:var(--superficie-elev); border:1px solid var(--linha); box-shadow:var(--sombra-elev); display:grid; grid-template-columns:120px minmax(0,1fr) auto; gap:24px; align-items:center;">
+        <div role="img" aria-label="Plano do dia concluído" style="width:120px; height:120px; border-radius:50%; background:conic-gradient(var(--acento) {{ planW }}, var(--linha) 0); display:grid; place-items:center;"><div style="width:96px; height:96px; border-radius:50%; background:var(--superficie-elev); display:flex; flex-direction:column; align-items:center; justify-content:center;"><span style="font-size:26px; font-weight:800;">{{ planPct }}</span><span style="font-size:11px; color:var(--texto-suave);">{{ planDoneTxt }} de {{ planTotalTxt }}</span></div></div>
+        <div style="min-width:0;"><span style="font-size:13px; font-weight:700; color:var(--acento);">Próximo · {{ cur.code }} · {{ cur.time }}–{{ cur.end }}</span><h2 style="margin:6px 0; font-size:26px; font-weight:800; line-height:1.15;">{{ cur.title }}</h2><p style="margin:0; font-size:14px; color:var(--texto-suave);">{{ cur.det }}</p></div>
+        <button type="button" onClick="{{ cur.toggle }}" aria-label="{{ cur.aria }}" style="min-height:52px; padding:0 24px; border:0; border-radius:16px; background:var(--acento); color:var(--sobre-acento); font-size:15px; font-weight:800; white-space:nowrap;" style-focus="outline:3px solid var(--acento-forte); outline-offset:3px">Marcar como {{ cur.next }}</button>
+      </article>
+      <section style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px;">
+        <sc-for list="{{ periods }}" as="p" hint-placeholder-count="3">
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; justify-content:space-between;"><span style="font-size:15px; font-weight:800;">{{ p.name }}</span><span style="font-size:12.5px; color:var(--texto-suave);">{{ p.total }}</span></div>
+            <sc-for list="{{ p.cards }}" as="c" hint-placeholder-count="2">
+              <div style="padding:14px; border-radius:16px; background:var(--superficie); border:1px solid {{ c.border }}; display:grid; grid-template-columns:32px minmax(0,1fr); gap:12px; align-items:start;">
+                <button type="button" onClick="{{ c.toggle }}" aria-label="{{ c.aria }}" style="width:32px; height:32px; padding:0; display:grid; place-items:center; border-radius:50%; border:2px solid {{ c.color }}; background:{{ c.fillBg }}; color:{{ c.fillFg }}; font-size:13px; font-weight:800;" style-focus="outline:3px solid var(--acento); outline-offset:2px">{{ c.glyph }}</button>
+                <div style="min-width:0;"><div style="font-size:12px; color:var(--texto-suave);">{{ c.time }} · {{ c.dur }} · {{ c.code }}</div><div style="font-size:15px; font-weight:700; line-height:1.25; color:{{ c.titleColor }}; text-decoration:{{ c.deco }};">{{ c.title }}</div></div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+    <aside style="display:flex; flex-direction:column; gap:16px; padding-top:72px;">
+      <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); text-align:center; padding:16px 0; border-radius:24px; background:var(--superficie); border:1px solid var(--linha);">
+        <div><div style="font-size:26px; font-weight:800; color:var(--negativo);">{{ rev }}</div><div style="font-size:11.5px; color:var(--texto-suave);">revisões</div></div>
+        <div style="border-left:1px solid var(--linha); border-right:1px solid var(--linha);"><div style="font-size:26px; font-weight:800;">{{ hours }}</div><div style="font-size:11.5px; color:var(--texto-suave);">de {{ goal }}h</div></div>
+        <div><div style="font-size:26px; font-weight:800; color:var(--acento);">{{ days }}</div><div style="font-size:11.5px; color:var(--texto-suave);">dias</div></div>
+      </div>
+      <section style="padding:18px; border-radius:24px; background:var(--superficie); border:1px solid var(--linha);">
+        <div style="display:flex; justify-content:space-between;"><h3 style="margin:0; font-size:16px; font-weight:800;">Ciclo</h3><span style="font-size:13px; font-weight:700; color:var(--texto-suave);">{{ cyclePct }}</span></div>
+        <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px 8px; margin-top:14px;">
+          <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="6"><div style="display:flex; flex-direction:column; align-items:center; gap:6px;"><div role="img" aria-label="{{ b.name }}" style="width:56px; height:56px; border-radius:50%; background:conic-gradient({{ b.color }} {{ b.w }}, var(--linha) 0); display:grid; place-items:center;"><span style="width:42px; height:42px; border-radius:50%; background:var(--superficie); display:grid; place-items:center; font-size:12px; font-weight:800;">{{ b.pctTxt }}</span></div><span style="font-size:12px; font-weight:700;">{{ b.code }}</span></div></sc-for>
+        </div>
+      </section>
+      <section style="padding:18px; border-radius:24px; background:var(--superficie); border:1px solid var(--linha); display:flex; flex-direction:column; gap:10px;">
+        <h3 style="margin:0; font-size:16px; font-weight:800;">Provas</h3>
+        <sc-for list="{{ provas }}" as="p" hint-placeholder-count="4"><div style="display:grid; grid-template-columns:14px minmax(0,1fr) auto; gap:10px; align-items:center;"><span aria-hidden="true" style="width:12px; height:12px; border-radius:50%; background:{{ p.urgColor }};"></span><div style="min-width:0;"><div style="font-size:14px; font-weight:700;">{{ p.name }}</div><div style="font-size:11.5px; color:var(--texto-suave);">{{ p.alert }}</div></div><span style="font-size:14px; font-weight:800;">{{ p.dTxt }}</span></div></sc-for>
+      </section>
+    </aside>
+  </main>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:375,&quot;height&quot;:900},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'dark'|'light'&quot;},&quot;screen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;hoje&quot;,&quot;provas&quot;,&quot;desempenho&quot;],&quot;default&quot;:&quot;hoje&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;mobile&quot;,&quot;desktop&quot;],&quot;default&quot;:&quot;mobile&quot;,&quot;tsType&quot;:&quot;'mobile'|'desktop'&quot;}}">
+class Component extends DCLogic {
+  state = { st: {}, ok: !!window.Papiro };
+  componentDidMount() { if (!window.Papiro) this.t = setInterval(() => { if (window.Papiro) { clearInterval(this.t); this.setState({ ok: true }); } }, 40); }
+  componentWillUnmount() { clearInterval(this.t); }
+  renderVals() { return window.Papiro ? window.Papiro.vals('g', this) : {}; }
+}
+</script>
+</body>
+</html>

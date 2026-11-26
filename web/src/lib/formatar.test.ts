@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
+  horasCompactas,
   faixaDeDesempenho,
   formatarData,
   formatarDataCurta,
@@ -81,5 +82,19 @@ describe('faixaDeDesempenho', () => {
 describe('totalDeQuestoes', () => {
   test('soma acertos, erros e brancos', () => {
     expect(totalDeQuestoes({ acertos: 12, erros: 3, brancos: 1 })).toBe(16);
+  });
+});
+
+describe('horasCompactas', () => {
+  test('cabe num numero grande: sem espaco, minutos com dois digitos', () => {
+    expect(horasCompactas(610)).toBe('10h10');
+    expect(horasCompactas(245)).toBe('4h05');
+    expect(horasCompactas(240)).toBe('4h');
+    expect(horasCompactas(45)).toBe('45min');
+  });
+
+  test('zero e "0h", nao travessao: e uma contagem, nao um dado ausente', () => {
+    expect(horasCompactas(0)).toBe('0h');
+    expect(horasCompactas(-5)).toBe('0h');
   });
 });

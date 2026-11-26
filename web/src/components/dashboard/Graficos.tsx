@@ -19,7 +19,7 @@ import { CORES, corPorDesempenho } from './paleta.js';
  */
 
 const EIXO = {
-  tick: { fill: CORES.tintaSuave, fontSize: 11, fontFamily: 'ui-monospace, monospace' },
+  tick: { fill: CORES.tintaSuave, fontSize: 11, fontFamily: 'Figtree, system-ui, sans-serif' },
   axisLine: { stroke: CORES.regua },
   tickLine: false,
 } as const;
@@ -27,9 +27,9 @@ const EIXO = {
 const ESTILO_TOOLTIP = {
   backgroundColor: CORES.papelFundo,
   border: `1px solid ${CORES.regua}`,
-  borderRadius: 6,
+  borderRadius: 16,
   fontSize: 12,
-  fontFamily: 'system-ui, sans-serif',
+  fontFamily: 'Figtree, system-ui, sans-serif',
   color: CORES.tinta,
 } as const;
 
@@ -78,7 +78,7 @@ export function GraficoTempoPorDisciplina({ disciplinas }: PropsTempo) {
         <Bar
           dataKey="minutos"
           fill={CORES.acento}
-          radius={[0, 2, 2, 0]}
+          radius={999}
           maxBarSize={18}
           {...SEM_ANIMACAO}
         />
@@ -126,7 +126,7 @@ export function GraficoRankingTopicos({ topicos }: PropsRanking) {
           contentStyle={ESTILO_TOOLTIP}
           formatter={(valor) => [formatarPercentual(Number(valor ?? 0)), 'Acerto']}
         />
-        <Bar dataKey="percentual" radius={[0, 2, 2, 0]} maxBarSize={16} {...SEM_ANIMACAO}>
+        <Bar dataKey="percentual" radius={999} maxBarSize={16} {...SEM_ANIMACAO}>
           {dados.map((linha) => (
             <Cell key={linha.nome} fill={corPorDesempenho(linha.percentual)} />
           ))}

@@ -1,76 +1,44 @@
-import { diasEntre, formatarDiaMes } from '../../lib/datas.js';
-import { formatarDuracao } from '../../lib/formatar.js';
+import { diasEntre } from '../../lib/datas.js';
+import { horasCompactas } from '../../lib/formatar.js';
 import type { Hoje, ProvaResumo } from '../../types/mentor.js';
-import { BarraProgresso } from './BarraProgresso.js';
 import './painel.css';
 
-function contagem(prova: ProvaResumo, hoje: string): { numero: string; legenda: string } {
+function contagem(prova: ProvaResumo | undefined, hoje: string): { numero: string; legenda: string } {
+  if (!prova) return { numero: '—', legenda: 'nenhuma agendada' };
   if (!prova.dataProva) return { numero: '—', legenda: 'sem data marcada' };
 
   const dias = diasEntre(hoje, prova.dataProva);
-  if (dias === 0) return { numero: 'hoje', legenda: formatarDiaMes(prova.dataProva) };
+  if (dias === 0) return { numero: 'hoje', legenda: 'é o dia da prova' };
 
-  return {
-    numero: String(dias),
-    legenda: `${dias === 1 ? 'dia' : 'dias'} · ${formatarDiaMes(prova.dataProva)}`,
-  };
+  return { numero: String(dias), legenda: dias === 1 ? 'dia para a prova' : 'dias para a prova' };
 }
 
-function ProximaProva({ provas, hoje }: { readonly provas: Hoje['proximasProvas']; readonly hoje: string }) {
-  const [primeira, ...demais] = provas;
-
-  if (!primeira) {
-    return (
-      <div className="indicador">
-        <p className="indicador__rotulo">Próxima prova</p>
-        <p className="indicador__numero indicador__numero--vazio">—</p>
-        <p className="indicador__legenda">nenhuma agendada</p>
-      </div>
-    );
-  }
-
-  const { numero, legenda } = contagem(primeira, hoje);
-
-  return (
-    <div className="indicador indicador--prova">
-      <p className="indicador__rotulo">Próxima prova</p>
-      <p className="indicador__numero">{numero}</p>
-      <p className="indicador__legenda">{legenda}</p>
-      <p className="indicador__nome">{primeira.nome}</p>
-      {demais.length > 0 && (
-        <ul className="indicador__demais">
-          {demais.map((prova) => (
-            <li key={prova.id}>
-              {prova.nome}
-              {prova.dataProva && ` · ${formatarDiaMes(prova.dataProva)}`}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
+/** Tres numeros separados por fios: o que venceu, o quanto ja foi, o quanto falta. */
 export function Indicadores({ hoje }: { readonly hoje: Hoje }) {
   const { minutos, metaMinutos } = hoje.semana;
   const vencidas = hoje.revisoesVencidas;
+  const prova = contagem(hoje.proximasProvas[0], hoje.data);
 
   return (
-    <section className="indicadores" aria-label="Resumo">
-      <div className="indicador" data-alerta={vencidas > 0 || undefined}>
-        <p className="indicador__rotulo">Revisões vencidas</p>
-        <p className="indicador__numero">{vencidas}</p>
-        <p className="indicador__legenda">{vencidas > 0 ? 'para hoje' : 'em dia'}</p>
+    <section className="numeros" aria-label="Resumo">
+      <div className="numero" data-tom={vencidas > 0 ? 'negativo' : undefined}>
+        <p className="numero__valor">{vencidas}</p>
+        <p className="numero__legenda">
+          {vencidas === 0 ? 'revisões em dia' : vencidas === 1 ? 'revisão vencida' : 'revisões vencidas'}
+        </p>
       </div>
 
-      <div className="indicador">
-        <p className="indicador__rotulo">Semana</p>
-        <p className="indicador__numero">{minutos > 0 ? formatarDuracao(minutos) : '0h'}</p>
-        <p className="indicador__legenda">de {metaMinutos > 0 ? formatarDuracao(metaMinutos) : '—'}</p>
-        <BarraProgresso feito={minutos} meta={metaMinutos} rotulo="Horas da semana" />
+      <div className="numero">
+        <p className="numero__valor">{horasCompactas(minutos)}</p>
+        <p className="numero__legenda">
+          {metaMinutos > 0 ? `de ${horasCompactas(metaMinutos)} na semana` : 'na semana'}
+        </p>
       </div>
 
-      <ProximaProva provas={hoje.proximasProvas} hoje={hoje.data} />
+      <div className="numero" data-tom="acento">
+        <p className="numero__valor">{prova.numero}</p>
+        <p className="numero__legenda">{prova.legenda}</p>
+      </div>
     </section>
   );
 }

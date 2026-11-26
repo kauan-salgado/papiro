@@ -43,7 +43,9 @@ describe('AbasPrincipais', () => {
 
     const nav = await screen.findByRole('navigation', { name: 'Seções' });
     const abas = screen.getAllByRole('link');
-    expect(abas.map((aba) => aba.textContent)).toEqual(['Hoje', 'Semana', 'Edital', 'Desempenho', 'Provas']);
+    expect(abas.map((aba) => aba.getAttribute('aria-label'))).toEqual(['Hoje', 'Semana', 'Edital', 'Desempenho', 'Provas']);
+    // Cinco abas em 320px: no celular o rotulo comprido da lugar ao curto.
+    expect(screen.getByRole('link', { name: 'Desempenho' })).toHaveTextContent('Desemp.');
     expect(nav).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Semana' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Hoje' })).not.toHaveAttribute('aria-current');

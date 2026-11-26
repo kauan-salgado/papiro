@@ -30,18 +30,41 @@ describe('PaginaHoje — plano do dia', () => {
   test('mostra a data por extenso e os cards na ordem do dia', async () => {
     renderComProvedores(<PaginaHoje />);
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'quinta, 26 de novembro' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Um passo de cada vez.' })).toBeInTheDocument();
+    expect(screen.getByText('quinta, 26 de novembro')).toBeInTheDocument();
     const titulos = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
     expect(titulos).toEqual(['Normalização', 'Concordância verbal', 'Revisão de redes']);
     expect(screen.getByText('1 de 3 feitos · 3h planejados')).toBeInTheDocument();
   });
 
-  test('o primeiro card nao feito e o "Agora"', async () => {
+  test('o primeiro card nao feito e o "Proximo", com o anel do dia', async () => {
     renderComProvedores(<PaginaHoje />);
 
-    const agora = await screen.findByText('Agora');
-    expect(agora.closest('li')).toHaveTextContent('Concordância verbal');
-    expect(within(agora.closest('li') as HTMLElement).getByText('Tarde')).toBeInTheDocument();
+    const proximo = await screen.findByRole('article', { name: 'Concordância verbal' });
+    expect(proximo).toHaveTextContent('Próximo · Tarde · 1h 30min');
+    expect(proximo).toHaveTextContent('PT');
+    // 1 feito de 3: um terco do dia.
+    expect(within(proximo).getByRole('img', { name: 'Plano do dia: 33% concluído, 1 de 3 feitos' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Concordância verbal' }).closest('li')).toHaveAttribute('data-da-vez');
+  });
+
+  test('o botao principal avanca o proximo passo', async () => {
+    const usuario = userEvent.setup();
+    vi.mocked(api.patch).mockResolvedValue(card({ id: 2, status: 'parcial' }) as never);
+    renderComProvedores(<PaginaHoje />);
+
+    await usuario.click(await screen.findByRole('button', { name: 'Marcar "Concordância verbal" como parcial' }));
+
+    expect(api.patch).toHaveBeenCalledWith('/plano/cards/2', { status: 'parcial' });
+  });
+
+  test('com tudo feito, o card principal diz isso e nao oferece acao', async () => {
+    responder(hoje({ cards: [card({ id: 1, titulo: 'Normalização', status: 'feito' })] }));
+    renderComProvedores(<PaginaHoje />);
+
+    const proximo = await screen.findByRole('article', { name: 'Tudo feito por hoje.' });
+    expect(within(proximo).getByRole('img', { name: /100% concluído/ })).toBeInTheDocument();
+    expect(within(proximo).queryByRole('button')).not.toBeInTheDocument();
   });
 
   test('um toque avanca o status na hora e grava na API', async () => {
@@ -109,12 +132,13 @@ describe('PaginaHoje — paineis', () => {
 
     expect(await screen.findByRole('heading', { name: /Ciclo/ })).toHaveTextContent('volta 3');
     // Um proximo por tipo de bloco: o basico (PT) e o simulado (SIM); especifico fechou.
-    const selos = screen.getAllByText('próximo').map((selo) => selo.closest('li') as HTMLElement);
-    expect(selos.map((li) => li.textContent?.slice(0, 3))).toEqual(['PTP', 'SIM']);
-    const proximo = selos[0] as HTMLElement;
-    expect(proximo).toHaveTextContent('Português');
-    expect(within(proximo).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25');
-    expect(screen.getByRole('progressbar', { name: 'Banco de Dados: progresso' })).toHaveAttribute('aria-valuenow', '100');
+    const proximos = screen.getAllByRole('listitem').filter((li) => li.hasAttribute('data-proximo'));
+    expect(proximos.map((li) => li.querySelector('.aneis__codigo')?.textContent)).toEqual(['PT', 'SIM']);
+    expect(screen.getByRole('img', { name: 'Português: 25%, 45min de 3h (próximo)' })).toBeInTheDocument();
+    // Bloco fechado: anel cheio e verde.
+    const fechado = screen.getByRole('img', { name: 'Banco de Dados: 100%, 4h de 4h' });
+    expect(fechado).toHaveAttribute('data-cor', 'positivo');
+    expect(fechado.style.getPropertyValue('--anel-pct')).toBe('100%');
   });
 
   test('sem volta aberta, o ciclo diz isso', async () => {
@@ -128,12 +152,14 @@ describe('PaginaHoje — paineis', () => {
     renderComProvedores(<PaginaHoje />);
 
     const resumo = await screen.findByRole('region', { name: 'Resumo' });
-    expect(resumo).toHaveTextContent('Revisões vencidas4para hoje');
-    expect(resumo).toHaveTextContent('10h 10min');
-    expect(resumo).toHaveTextContent('de 28h');
-    expect(resumo).toHaveTextContent('17dias · 13/12');
-    expect(resumo).toHaveTextContent('Concurso Alfa');
-    expect(resumo).toHaveTextContent('Concurso Beta · 01/02');
+    expect(resumo).toHaveTextContent('4revisões vencidas');
+    expect(resumo).toHaveTextContent('10h10de 28h na semana');
+    expect(resumo).toHaveTextContent('17dias para a prova');
+
+    const provas = screen.getByRole('region', { name: 'Provas' });
+    expect(provas).toHaveTextContent('Concurso Alfa13/1217 d');
+    expect(provas).toHaveTextContent('Concurso Beta01/02');
+    expect(within(provas).getByRole('link', { name: 'ver prazos' })).toHaveAttribute('href', '/provas');
   });
 
   test('prova hoje, prova sem data e nenhuma prova', async () => {
@@ -144,8 +170,9 @@ describe('PaginaHoje — paineis', () => {
     }));
     const { unmount } = renderComProvedores(<PaginaHoje />);
     const resumo = await screen.findByRole('region', { name: 'Resumo' });
-    expect(resumo).toHaveTextContent('em dia');
-    expect(resumo).toHaveTextContent('hoje26/11');
+    expect(resumo).toHaveTextContent('0revisões em dia');
+    expect(resumo).toHaveTextContent('0hna semana');
+    expect(resumo).toHaveTextContent('hojeé o dia da prova');
     unmount();
 
     responder(hoje({ proximasProvas: [{ id: 1, nome: 'Alfa', banca: null, dataProva: null, status: 'agendada' }] }));
@@ -176,6 +203,6 @@ describe('PaginaHoje — estados', () => {
 
     responder(hoje());
     await usuario.click(screen.getByRole('button', { name: 'Tentar de novo' }));
-    expect(await screen.findByText('Concordância verbal')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 3, name: 'Concordância verbal' })).toBeInTheDocument();
   });
 });
