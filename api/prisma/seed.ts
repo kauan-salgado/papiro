@@ -5,6 +5,8 @@ import { editalAnalistaSeguranca } from '../src/modules/exemplos/dados/edital-an
 import { editalPeritoComputacao } from '../src/modules/exemplos/dados/edital-perito-computacao.js';
 import { gerarSessoesDemo } from '../src/modules/exemplos/dados/sessoes-demo.js';
 import type { EditalSeed, ItemEdital } from '../src/modules/exemplos/dados/tipos.js';
+import { semearMentorDemo } from '../src/modules/exemplos/mentor-demo.service.js';
+import { prisma as prismaDaApi } from '../src/lib/prisma.js';
 
 // ---------------------------------------------------------------------------
 // Importacao em lote de editais.
@@ -149,6 +151,12 @@ async function main(): Promise<void> {
     if (comDemo) {
       await gerarHistoricoDemo(cargoId, 20260911 + indice);
     }
+
+    // As telas do Mentor (Hoje, Semana, Provas) usam o primeiro edital.
+    if (comDemo && indice === 0) {
+      const contagem = await semearMentorDemo(usuarioId, cargoId);
+      console.log(`[seed] mentor de demonstracao: ${JSON.stringify(contagem)}`);
+    }
   }
 
   console.log('[seed] concluido.');
@@ -161,4 +169,5 @@ main()
   })
   .finally(() => {
     void prisma.$disconnect();
+    void prismaDaApi.$disconnect();
   });

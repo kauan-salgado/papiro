@@ -62,7 +62,7 @@ describe('Cabecalho', () => {
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
   });
 
-  test('dentro de um cargo, mostra concurso, banca e as abas', async () => {
+  test('dentro de um cargo, mostra concurso, banca e so a acao do edital', async () => {
     renderizar('/cargos/7/edital');
 
     const titulo = await screen.findByRole('heading', { name: 'Área de Computação', level: 1 });
@@ -73,7 +73,9 @@ describe('Cabecalho', () => {
 
     expect(contexto).toHaveTextContent('Concurso Alfa');
     expect(contexto).toHaveTextContent('Banca Alfa');
-    expect(screen.getByRole('link', { name: 'Edital verticalizado' })).toBeInTheDocument();
+    // Edital e Desempenho moram nas abas principais: repetir aqui duplicava a navegacao.
+    expect(screen.getByRole('link', { name: 'Importar' })).toHaveAttribute('href', '/cargos/7/importar');
+    expect(screen.queryByRole('link', { name: 'Desempenho' })).not.toBeInTheDocument();
   });
 
   test('trocar de edital mantem a secao em que o usuario estava', async () => {

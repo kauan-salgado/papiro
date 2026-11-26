@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { api } from '../../lib/api.js';
-import { USUARIO } from '../../test/mentor.js';
+import { SAUDE, SAUDE_VITRINE, USUARIO } from '../../test/mentor.js';
 import { AbasPrincipais } from './AbasPrincipais.js';
 
 vi.mock('../../lib/api.js', async (importarOriginal) => {
@@ -13,10 +13,12 @@ vi.mock('../../lib/api.js', async (importarOriginal) => {
 
 const CARGOS = [{ id: 7 }, { id: 8 }];
 
-function responder(usuario: unknown, cargos: unknown[] = CARGOS) {
-  vi.mocked(api.get).mockImplementation(async (caminho: string) =>
-    (caminho === '/auth/eu' ? usuario : cargos) as never,
-  );
+function responder(usuario: unknown, cargos: unknown[] = CARGOS, saude: unknown = SAUDE) {
+  vi.mocked(api.get).mockImplementation(async (caminho: string) => {
+    if (caminho === '/auth/eu') return usuario as never;
+    if (caminho === '/health') return saude as never;
+    return cargos as never;
+  });
 }
 
 function renderizar(rota: string) {
@@ -71,7 +73,15 @@ describe('AbasPrincipais', () => {
     expect(screen.getByRole('link', { name: 'Desempenho' })).toHaveAttribute('href', '/editais');
   });
 
-  test('visitante sem conta nao ve as abas', async () => {
+  test('visitante da vitrine navega pelas abas da demonstracao', async () => {
+    responder(null, CARGOS, SAUDE_VITRINE);
+    renderizar('/');
+
+    expect(await screen.findByRole('link', { name: 'Hoje' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Provas' })).toBeInTheDocument();
+  });
+
+  test('sem conta e sem vitrine, nao ha abas', async () => {
     responder(null);
     renderizar('/');
 

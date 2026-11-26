@@ -30,10 +30,34 @@ pelo Postgres, nao apenas pelo formulario.
 | --- | --- |
 | **Ideia central** | Todo agregado e `SUM` sobre uma fact table. Nenhum contador mutavel. |
 | **Regras de negocio** | `CHECK constraint` no Postgres, Zod na API, Zod no formulario — nessa ordem de autoridade |
-| **Testes** | 271 no total: 114 na API (contra Postgres real) e 157 no front |
-| **Cobertura** | API 88,9% de linhas · front 94,7% — limites fixados no `vitest.config.ts` |
+| **Testes** | 465 no total: 239 na API (contra Postgres real) e 226 no front |
+| **Cobertura** | API 93,2% de linhas · front 96,4% — limites fixados no `vitest.config.ts` |
 | **Acessibilidade** | 0 falha de contraste WCAG AA nas duas telas, medida sobre os elementos renderizados |
 | **No ar** | [papiro-concursos.vercel.app](https://papiro-concursos.vercel.app) — Vercel (front + API serverless, mesma origem) + Neon em Sao Paulo |
+
+---
+
+## Mentor: o que estudar hoje
+
+O edital diz *o que* cai; faltava dizer *o que fazer agora*. As telas **Hoje**,
+**Semana** e **Provas** respondem isso, pensadas para o celular:
+
+| Tela | O que mostra |
+| --- | --- |
+| **Hoje** | cards do plano do dia com status de um toque, progresso do ciclo por horas, revisoes vencidas, horas da semana e a proxima prova |
+| **Semana** | os sete dias em cards, com o dia atual em destaque |
+| **Provas** | linha do tempo de provas e prazos (inscricao, isencao, boleto, local), o que vence primeiro no topo |
+
+Os dados nao entram por formulario. Quem estuda conversa com uma IA, e ela grava
+pela API com um **token pessoal** (`Authorization: Bearer`, so o sha256 fica no
+banco): plano do dia, erros com revisao espacada (1/3/7/14/30 dias), lotes de
+questoes por nivel de confianca, provas e prazos. O progresso do ciclo continua
+sendo `SUM` sobre as sessoes — nenhuma tabela nova guarda contador.
+
+O visitante da vitrine ve essas telas preenchidas pela conta de demonstracao
+(`npm run seed -- --demo`), em modo leitura. Tema claro e escuro, seguindo o
+sistema ou o botao do cabecalho. O desenho completo esta em
+[`docs/plano-mentor.md`](docs/plano-mentor.md).
 
 ---
 

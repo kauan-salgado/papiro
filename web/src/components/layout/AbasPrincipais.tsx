@@ -1,4 +1,5 @@
 import { Link, useLocation, useMatch } from 'react-router-dom';
+import { useEhVisitante } from '../../hooks/useAmbiente.js';
 import { useCargos } from '../../hooks/useEdital.js';
 import { useUsuario } from '../../hooks/useUsuario.js';
 import './abas-principais.css';
@@ -47,15 +48,16 @@ function useAbas(): Aba[] {
 }
 
 /**
- * Navegacao principal de quem tem conta. No celular vira barra fixa no rodape
- * (o polegar alcanca); no desktop, faixa logo abaixo do cabecalho. Visitante
- * da vitrine continua vendo so o edital, como antes.
+ * Navegacao principal. No celular vira barra fixa no rodape (o polegar
+ * alcanca); no desktop, faixa logo abaixo do cabecalho. O visitante da vitrine
+ * tambem navega por ela, em modo leitura, pela conta de demonstracao.
  */
 export function AbasPrincipais() {
   const { usuario } = useUsuario();
+  const ehVisitante = useEhVisitante();
   const abas = useAbas();
 
-  if (!usuario) {
+  if (!usuario && !ehVisitante) {
     return null;
   }
 

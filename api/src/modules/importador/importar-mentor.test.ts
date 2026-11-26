@@ -187,6 +187,12 @@ describe('bordas', () => {
   test('argumentos obrigatorios e ~ expandido', () => {
     expect(() => lerArgumentos(['--dir', '/tmp'])).toThrow('Uso');
     expect(lerArgumentos(['--dir', '~/x', '--usuario', 'fulano']).dir).not.toContain('~');
+    expect(lerArgumentos(['--dir', '/tmp', '--usuario', 'fulano']).bancoRemoto).toBe(false);
+    expect(lerArgumentos(['--dir', '/tmp', '--usuario', 'fulano', '--banco-remoto']).bancoRemoto).toBe(true);
+    // No ar a conta nasce do login: criar uma pelo importador deixaria os dados orfaos.
+    expect(() =>
+      lerArgumentos(['--dir', '/tmp', '--usuario', 'fulano', '--banco-remoto', '--criar-usuario']),
+    ).toThrow('entre com o GitHub');
   });
 });
 

@@ -93,19 +93,14 @@ export function Cabecalho() {
             <h1 className="cabecalho-app__cargo">{cargo.nome}</h1>
           </div>
 
-          <nav className="abas" aria-label="Seções do edital">
-            <NavLink to={`/cargos/${cargo.id}/edital`} className="abas__aba">
-              Edital verticalizado
-            </NavLink>
-            <NavLink to={`/cargos/${cargo.id}/dashboard`} className="abas__aba" end={false}>
-              Desempenho
-            </NavLink>
-            {!ehVisitante && (
+          {/* Edital e Desempenho ja estao nas abas principais; aqui sobra o que e so deste edital. */}
+          {!ehVisitante && (
+            <nav className="abas" aria-label="Ações do edital">
               <NavLink to={`/cargos/${cargo.id}/importar`} className="abas__aba">
                 Importar
               </NavLink>
-            )}
-          </nav>
+            </nav>
+          )}
         </div>
       )}
     </header>

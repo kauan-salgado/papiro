@@ -7,9 +7,15 @@ import { conferirNoBanco, conferirNosArquivos, importarMentor, lerDadosDoMentor 
  * Linha de comando do importador. A logica fica aqui, em src/, para os testes
  * cobrirem; `api/scripts/importar-mentor.ts` so chama `executar`.
  */
-export type Argumentos = { readonly dir: string; readonly usuario: string; readonly criarUsuario: boolean };
+export type Argumentos = {
+  readonly dir: string;
+  readonly usuario: string;
+  readonly criarUsuario: boolean;
+  /** Banco hospedado so com pedido explicito: e a migracao dos dados de quem estuda para o ar. */
+  readonly bancoRemoto: boolean;
+};
 
-const USO = 'Uso: importar-mentor --dir <pasta data do Mentor> --usuario <login> [--criar-usuario]';
+const USO = 'Uso: importar-mentor --dir <pasta data do Mentor> --usuario <login> [--criar-usuario] [--banco-remoto]';
 
 function expandirHome(caminho: string): string {
   return caminho.startsWith('~/') ? resolve(homedir(), caminho.slice(2)) : resolve(caminho);
@@ -29,12 +35,21 @@ export function lerArgumentos(argv: readonly string[]): Argumentos {
     throw new Error(USO);
   }
 
-  return { dir: expandirHome(dir), usuario, criarUsuario: argv.includes('--criar-usuario') };
+  const bancoRemoto = argv.includes('--banco-remoto');
+  const criarUsuario = argv.includes('--criar-usuario');
+
+  // No ar, a conta nasce do login com o GitHub. Criar uma aqui deixaria os
+  // dados numa conta em que ninguem consegue entrar.
+  if (bancoRemoto && criarUsuario) {
+    throw new Error('--criar-usuario nao vale com --banco-remoto: entre com o GitHub no site antes de importar.');
+  }
+
+  return { dir: expandirHome(dir), usuario, criarUsuario, bancoRemoto };
 }
 
 const HOSTS_LOCAIS = new Set(['localhost', '127.0.0.1', '::1', '[::1]', 'db']);
 
-/** O importador so grava em banco local (Docker). Banco hospedado, nunca. */
+/** Sem `--banco-remoto`, o importador so grava em banco local (Docker). */
 export function exigirBancoLocal(url: string | undefined): void {
   let host = '';
 
@@ -45,7 +60,7 @@ export function exigirBancoLocal(url: string | undefined): void {
   }
 
   if (!HOSTS_LOCAIS.has(host)) {
-    throw new Error(`Recusado: DATABASE_URL aponta para "${host}". O importador so roda contra o banco local.`);
+    throw new Error(`Recusado: DATABASE_URL aponta para "${host}". Para importar em banco hospedado, passe --banco-remoto.`);
   }
 }
 
@@ -76,7 +91,9 @@ export async function executar(
   escrever: (linha: string) => void = console.log,
 ): Promise<void> {
   const args = lerArgumentos(argv);
-  exigirBancoLocal(process.env['DATABASE_URL']);
+  if (!args.bancoRemoto) {
+    exigirBancoLocal(process.env['DATABASE_URL']);
+  }
 
   const dados = lerDadosDoMentor(args.dir);
   const usuarioId = await resolverUsuario(args.usuario, args.criarUsuario);

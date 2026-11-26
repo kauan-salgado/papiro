@@ -242,3 +242,35 @@
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+
+/*
+ * Em 320px, seletor de edital + tema + conta nao cabem na largura natural: o
+ * seletor (o unico elastico) encolhe, em vez de empurrar a pagina para o lado.
+ */
+.cabecalho-app__direita {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+
+.cabecalho-app__seletor {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+
+.cabecalho-app__seletor select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-overflow: ellipsis;
+}
+
+.cabecalho-app__entrar,
+.conta {
+  flex: none;
+}
+
+@media (max-width: 480px) {
+  .cabecalho-app__topo,
+  .cabecalho-app__direita {
+    gap: var(--space-sm);
+  }
+}
