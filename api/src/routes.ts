@@ -15,6 +15,7 @@ import { exemplosRoutes } from './modules/exemplos/exemplos.routes.js';
 import { disciplinasRoutes } from './modules/disciplinas/disciplinas.routes.js';
 import { errosRoutes, revisoesRoutes } from './modules/erros/erros.routes.js';
 import { hojeRoutes } from './modules/hoje/hoje.routes.js';
+import { importadorRoutes } from './modules/importador/importador.routes.js';
 import { calibracaoRoutes, lotesRoutes } from './modules/lotes/lotes.routes.js';
 import { planoRoutes } from './modules/plano/plano.routes.js';
 import { prazosRoutes, provasRoutes } from './modules/provas/provas.routes.js';
@@ -70,6 +71,7 @@ export function criarRotas({
   routes.use('/calibracao', calibracaoRoutes);
   routes.use('/provas', provasRoutes);
   routes.use('/prazos', prazosRoutes);
+  routes.use('/importar', importadorRoutes);
 
   return routes;
 }

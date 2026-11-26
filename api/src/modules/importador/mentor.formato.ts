@@ -123,3 +123,17 @@ export type DadosDoMentor = {
   simulados: z.infer<typeof simuladosSchema>['simulados'];
   provas: z.infer<typeof provasSchema>['provas'];
 };
+
+/**
+ * Os mesmos dados, num corpo de requisicao so: e o que o `mentor.py sync`
+ * envia para `POST /importar/mentor`. So o edital e obrigatorio.
+ */
+export const dadosDoMentorSchema = z.object({
+  edital: editalSchema,
+  sessoes: sessoesSchema.shape.sessoes.default([]),
+  erros: errosSchema.shape.erros.default([]),
+  lotes: questoesSchema.shape.lotes.default([]),
+  voltas: cicloSchema.shape.voltas.default([]),
+  simulados: simuladosSchema.shape.simulados.default([]),
+  provas: provasSchema.shape.provas.default([]),
+});

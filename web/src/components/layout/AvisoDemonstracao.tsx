@@ -28,8 +28,10 @@ export function AvisoDemonstracao() {
 
   return (
     <p className="aviso-demo" role="status">
-      <strong>Demonstração pública.</strong> Registre e exclua sessões à vontade — os dados são de
-      exemplo. Apagar editais está desativado para a vitrine não ser zerada.
+      {/* Quem entrou esta na propria conta: os dados sao dele, nao de exemplo.
+          O unico limite que sobra do servidor publico e este. */}
+      <strong>Servidor público.</strong> Apagar editais está desativado aqui; todo o resto da sua
+      conta funciona normalmente.
     </p>
   );
 }

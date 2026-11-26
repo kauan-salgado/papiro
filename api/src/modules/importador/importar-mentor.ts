@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { z } from 'zod';
-import { hojeNoFuso, paraDataDoBanco } from '../../lib/datas.js';
+import { formatarDataISO, hojeNoFuso, paraDataDoBanco } from '../../lib/datas.js';
 import { prisma } from '../../lib/prisma.js';
 import type { StatusProva } from '../../generated/prisma/client.js';
 import {
@@ -101,7 +101,7 @@ export type ResultadoDaImportacao = {
   readonly topicos: Contagem;
   readonly sessoes: Contagem & { readonly ignoradas: number };
   readonly erros: Contagem;
-  readonly revisoes: { readonly criadas: number };
+  readonly revisoes: { readonly criadas: number; readonly errosRessincronizados: number };
   readonly lotes: Contagem & { readonly linhasCriadas: number };
   readonly voltas: Contagem;
   readonly simulados: Contagem;
@@ -267,6 +267,66 @@ async function importarErros(dados: DadosDoMentor, usuarioId: number, mapas: Map
   return { erros: { criados: novos.length, existentes: dados.erros.length - novos.length }, revisoes: revisoesCriadas };
 }
 
+type RevisaoDoArquivo = DadosDoMentor['erros'][number]['revisoes'][number];
+
+function assinaturaDasRevisoes(revisoes: readonly { data: string; resultado: string | null }[]): string {
+  return revisoes
+    .map((r) => `${r.data}:${r.resultado ?? ''}`)
+    .sort()
+    .join('|');
+}
+
+function revisaoParaOBanco(erroId: number, r: RevisaoDoArquivo) {
+  return {
+    erroId,
+    dataPrevista: paraDataDoBanco(r.data),
+    resultado: r.resultado,
+    feitaEm: r.resultado ? paraDataDoBanco(r.data) : null,
+  };
+}
+
+/**
+ * Faz as revisoes de erros JA importados voltarem a ser as do arquivo.
+ *
+ * O `revisar` do Mentor muda o resultado de uma revisao e, ao errar, refaz a
+ * escada inteira; sem isto, esse trabalho nunca chegaria ao banco, porque o
+ * erro "ja existe". E opcional de proposito: liga-lo declara que o arquivo
+ * manda, e o que foi revisado direto pela API e sobrescrito.
+ */
+async function ressincronizarRevisoes(dados: DadosDoMentor, usuarioId: number): Promise<number> {
+  const noBanco = await prisma.erro.findMany({
+    where: { usuarioId },
+    select: { id: true, codigo: true, revisoes: { select: { dataPrevista: true, resultado: true } } },
+  });
+  const porCodigo = new Map(noBanco.map((e) => [e.codigo, e]));
+
+  const mudados = dados.erros.flatMap((doArquivo) => {
+    const doBanco = porCodigo.get(doArquivo.id);
+
+    if (!doBanco) {
+      return [];
+    }
+
+    const atual = assinaturaDasRevisoes(
+      doBanco.revisoes.map((r) => ({ data: formatarDataISO(r.dataPrevista), resultado: r.resultado })),
+    );
+    return atual === assinaturaDasRevisoes(doArquivo.revisoes) ? [] : [{ erroId: doBanco.id, revisoes: doArquivo.revisoes }];
+  });
+
+  if (mudados.length === 0) {
+    return 0;
+  }
+
+  await prisma.$transaction([
+    prisma.revisao.deleteMany({ where: { erroId: { in: mudados.map((m) => m.erroId) } } }),
+    prisma.revisao.createMany({
+      data: mudados.flatMap((m) => m.revisoes.map((r) => revisaoParaOBanco(m.erroId, r))),
+    }),
+  ]);
+
+  return mudados.length;
+}
+
 async function importarLotes(dados: DadosDoMentor, usuarioId: number, mapas: Mapas) {
   const chaves = chavesPorConteudo('lote', dados.lotes);
   const existentes = new Set(
@@ -413,11 +473,23 @@ async function importarProvas(dados: DadosDoMentor, usuarioId: number) {
   return { criados, existentes: dados.provas.length - criados };
 }
 
-export async function importarMentor(dados: DadosDoMentor, usuarioId: number): Promise<ResultadoDaImportacao> {
+export type OpcoesDaImportacao = {
+  /** O arquivo manda nas revisoes de erros ja importados (ver `ressincronizarRevisoes`). */
+  readonly ressincronizarRevisoes?: boolean;
+};
+
+export async function importarMentor(
+  dados: DadosDoMentor,
+  usuarioId: number,
+  opcoes: OpcoesDaImportacao = {},
+): Promise<ResultadoDaImportacao> {
   const { concursoId, cargoId } = await garantirEdital(dados, usuarioId);
   const mapas = await garantirDisciplinasETopicos(dados, cargoId);
   const sessoes = await importarSessoes(dados, cargoId, mapas);
   const { erros, revisoes } = await importarErros(dados, usuarioId, mapas);
+  const errosRessincronizados = opcoes.ressincronizarRevisoes
+    ? await ressincronizarRevisoes(dados, usuarioId)
+    : 0;
   const lotes = await importarLotes(dados, usuarioId, mapas);
   const voltas = await importarCiclo(dados, usuarioId, mapas);
   const simulados = await importarSimulados(dados, cargoId);
@@ -430,7 +502,7 @@ export async function importarMentor(dados: DadosDoMentor, usuarioId: number): P
     topicos: mapas.topicos,
     sessoes,
     erros,
-    revisoes: { criadas: revisoes },
+    revisoes: { criadas: revisoes, errosRessincronizados },
     lotes,
     voltas,
     simulados,

@@ -17,6 +17,9 @@ export function createApp(
 
   // credentials: o cookie de sessao precisa viajar nas requisicoes do front.
   app.use(cors({ origin: env.WEB_ORIGIN, credentials: true }));
+  // A sincronizacao do Mentor manda os arquivos inteiros: passa de 1 MB com
+  // facilidade. So essa rota ganha o limite maior (o teto da Vercel e 4,5 MB).
+  app.use('/api/importar', express.json({ limit: '4mb' }));
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 
